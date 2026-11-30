@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pytspredit"
-version = "1.0.717"
+version = "1.0.727"
 description = "Time series prediction with tunable preprocessing (Python port of the R tspredit framework)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,15 +17,15 @@ maintainers = [
   { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },
 ]
 authors = [
-  { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },       # aut, ths, cre
-  { name = "Diego Carvalho", email = "d.carvalho@ieee.org" },           # ctb
-  { name = "Eduardo Bezerra", email = "ebezerra@cefet-rj.br" },         # ctb
-  { name = "Esther Pacitti", email = "Esther.Pacitti@lirmm.fr" },       # ctb
-  { name = "Fabio Porto", email = "fporto@lncc.br" },                   # ctb
-  { name = "Fernando Alexandrino", email = "fernando.alexandrino@ifsp.edu.br" },  # aut
-  { name = "Gustavo Guedes", email = "gustavo.guedes@cefet-rj.br" },    # aut
-  { name = "Rebecca Salles", email = "rebecca.pontes-salles@inria.fr" },  # aut
-  { name = "CEFET/RJ" },                                                # cph (copyright holder)
+  { name = "Eduardo Ogasawara" },       # aut, ths, cre
+  { name = "Diego Carvalho" },          # ctb
+  { name = "Eduardo Bezerra" },         # ctb
+  { name = "Esther Pacitti" },          # ctb
+  { name = "Fabio Porto" },             # ctb
+  { name = "Fernando Alexandrino" },    # aut
+  { name = "Gustavo Guedes" },          # aut
+  { name = "Rebecca Salles" },          # aut
+  { name = "CEFET/RJ" },                # cph (copyright holder)
 ]
 keywords = ["time series", "forecasting", "machine learning", "experiment line", "scikit-learn"]
 classifiers = [
