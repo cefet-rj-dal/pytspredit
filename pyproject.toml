@@ -18,14 +18,13 @@ maintainers = [
 ]
 authors = [
   { name = "Eduardo Ogasawara" },       # aut, ths, cre
-  { name = "Diego Carvalho" },          # ctb
-  { name = "Eduardo Bezerra" },         # ctb
-  { name = "Esther Pacitti" },          # ctb
-  { name = "Fabio Porto" },             # ctb
+  { name = "Diego Carvalho" },          # aut
+  { name = "Eduardo Bezerra" },         # aut
+  { name = "Esther Pacitti" },          # aut
+  { name = "Fabio Porto" },             # aut
   { name = "Fernando Alexandrino" },    # aut
   { name = "Gustavo Guedes" },          # aut
   { name = "Rebecca Salles" },          # aut
-  { name = "CEFET/RJ" },                # cph (copyright holder)
 ]
 keywords = ["time series", "forecasting", "machine learning", "experiment line", "scikit-learn"]
 classifiers = [
