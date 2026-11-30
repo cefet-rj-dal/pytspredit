@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pytspredit"
-version = "1.0.707"
+version = "1.0.717"
 description = "Time series prediction with tunable preprocessing (Python port of the R tspredit framework)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -18,11 +18,12 @@ maintainers = [
 ]
 authors = [
   { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },       # aut, ths, cre
-  { name = "Diego Carvalho", email = "diego.carvalho@cefet-rj.br" },    # ctb
+  { name = "Diego Carvalho", email = "d.carvalho@ieee.org" },           # ctb
   { name = "Eduardo Bezerra", email = "ebezerra@cefet-rj.br" },         # ctb
   { name = "Esther Pacitti", email = "Esther.Pacitti@lirmm.fr" },       # ctb
   { name = "Fabio Porto", email = "fporto@lncc.br" },                   # ctb
   { name = "Fernando Alexandrino", email = "fernando.alexandrino@ifsp.edu.br" },  # aut
+  { name = "Gustavo Guedes", email = "gustavo.guedes@cefet-rj.br" },    # aut
   { name = "Rebecca Salles", email = "rebecca.pontes-salles@inria.fr" },  # aut
   { name = "CEFET/RJ" },                                                # cph (copyright holder)
 ]
