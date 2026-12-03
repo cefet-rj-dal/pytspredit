@@ -1,5 +1,10 @@
 # Parity Verification for the `tspredit` → `pytspredit` Port
 
+*Profile R (reimplementation). Derives from the backbone
+`../../pydaltoolbox/develop/parity.md`; uniformization standard across the five Python ports:
+`../../pydaltoolbox/develop/parity-uniformizacao.md`. Artifacts in `develop/parity/` — see its
+`README.md`.*
+
 > **Purpose.** This document records how we verify that `pytspredit` (the Python port)
 > faithfully reproduces `tspredit` (the original R package), specialized to
 > **time-series forecasting**. It **shares the general methodology** of the sibling
