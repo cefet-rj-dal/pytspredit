@@ -4,43 +4,36 @@
 > em `historico.md`; a correspondência de classes R↔Python em `mapeamento.md`; a metodologia
 > e a matriz de paridade em `parity.md`.
 
-Última atualização: 2026-11-25
+Última atualização: 2026-12-05
 
 ---
 
 ## Onde estamos (resumo de 1 linha)
 
-Todo o `tspredit` portado (Ciclo 1 + Ciclo 2, **sem dep nova**); maturidade **M1–M6 ✓** e a
-**tarefa extra pré-beta (migração dos plots de TS + exemplos) ✓**; últimas releases no PyPI:
-**pytspredit 0.12.1** e **pydaltoolbox 0.25.0**. Falta só **fechar o beta e promover a 1.0.0**.
-Detalhe do caminho até aqui: `historico.md`.
+Todo o `tspredit` portado; beta `0.13.0` concluído e **1.0.0 alcançado** — hoje em
+**pytspredit 1.0.737** (Production/Stable, numeração Boeing), com atualização institucional
+`CEFET/RJ → UFCIRJ` aplicada. Detalhe do caminho até aqui: `historico.md`.
 
 ---
 
-## O que falta — roadmap até a 1.0.0
+## O que falta
 
-### 1. ✅ Release BETA — `0.13.0`
-Decisão do Eduardo (2026-11-24): **não** vamos para `1.0.0b1`; batizamos de **beta a próxima
-`0.x.0`**. **Eduardo (2026-11-25): a 0.13.0 é o beta — publicada no PyPI.** Classificador
-`Development Status :: 4 - Beta`. Pré-requisitos (M1–M6 + tarefa extra dos plots) todos ✓.
-- **Em curso:** rodar **~1 mês** em beta (como no pydaltoolbox), coletar feedback de uso, antes
-  de promover a 1.0.0.
+### 1. ⬜ Endurecimento de paridade (`parity.md` §8)
+Re-evidenciar sob **seed/regime-concordante** os dois vereditos ainda *asseridos* e não
+*re-rodados*: **RNG do augmentation** (jitter/awareness/awaresmooth) e **RNG das folds do
+tuning** (`TsTune`/`TsIntegtune`). As linhas estocásticas dos regressores já citam seed/regime;
+é fechar essas duas.
 
-### 2. ⬜ Release `1.0.0` — estável
-Depois da semana de beta sem problemas: congela a API, sai de beta. **A partir da 1.0.0 o
-pytspredit também adota numeração Boeing** (1.0.707, 1.0.717, …), como o `tspredit` R.
-
-### 3. ⬜ Endurecimento de paridade (na passada da 1.0.0)
-Re-evidenciar sob **seed/regime-concordante** os poucos vereditos "benignos" que ainda são
-*asseridos* e não *re-rodados* (ver `parity.md` §8): **RNG do augmentation** (jitter/awareness/
-awaresmooth) e **RNG das folds do tuning**. As linhas estocásticas dos regressores já citam
-seed/regime; é fechar essas duas.
+### 2. ⬜ Uniformização da paridade entre repositórios
+Acompanhar o plano transversal em `../../pydaltoolbox/develop/parity-uniformizacao.md` (padrão
+canônico, referências em JSON auto-contido). O pytspredit já está próximo do alvo (Fase C); fechar
+o alinhamento fino junto do núcleo.
 
 ---
 
 ## Pendências externas (Eduardo faz)
-- **Submissão ao CRAN:** `tspredit 2.0.757` (CRAN-ready: 0E/0W/1 NOTE benigno) e
-  `daltoolbox 1.4.717`. Os pacotes R o Eduardo publica.
+- **Submissão ao CRAN** dos pacotes R prontos: `tspredit 2.0.767` e `daltoolbox 1.4.727`
+  (0E/0W, NOTEs benignos). Os pacotes R o Eduardo publica.
 
 ## Diferido (combinado: depois do núcleo)
 - **Migrar `daltoolboxdp` e `reproduce`** para os plots de TS realocados (hoje donos em
