@@ -4,7 +4,7 @@ Relato cronológico do trabalho concluído. Os próximos passos estão em
 `planejamento.md`; a correspondência de classes em `mapeamento.md`; a metodologia de
 paridade em `parity.md`. Ao concluir uma atividade, registramos aqui.
 
-Projeto: port Python do pacote R **tspredit** (CEFET/RJ, lab DAL) — previsão de séries
+Projeto: port Python do pacote R **tspredit** (UFCIRJ, lab DAL) — previsão de séries
 temporais com pré-processamento sintonizável —, preservando a **Experiment Line** (API
 uniforme `fit`/`action`/`predict`/`transform`/`evaluate`/`set_params`). Depende apenas do
 `pydaltoolbox` (já no PyPI). É o passo **antes** do `pyharbinger` (que depende dos dois).
@@ -246,10 +246,10 @@ testes de paridade hard-coded do `test_multivariate.py` no guard committado. Su�
 
 ### M4 — metadados + classificador Beta (2026-11-24) **[branch `milestone-m4-metadata`, dev-only]**
 `pyproject.toml`: `maintainers`/`authors` preenchidos com os **contribuidores do port Python**
-(papéis na convenção do R: cre=maintainer, aut, ths, ctb; cph=CEFET/RJ) e **Development Status
+(papéis na convenção do R: cre=maintainer, aut, ths, ctb; cph=UFCIRJ) e **Development Status
 `3 - Alpha` → `4 - Beta`**. **Não é espelho cego do `Authors@R` do R** — o Eduardo corrigiu: o
 port Python tem um conjunto distinto e menor (Eduardo + Diego Carvalho, Eduardo Bezerra, Esther
-Pacitti, Fabio Porto [ctb]; Fernando Alexandrino, Rebecca Salles [aut; email INRIA]; CEFET/RJ
+Pacitti, Fabio Porto [ctb]; Fernando Alexandrino, Rebecca Salles [aut; email INRIA]; UFCIRJ
 [cph]). Excluídos vs R: Arthur Garcia, Cristiane Gea, Diogo Santos, Luciano Mello, Vitória
 Birindiba. **[PUBLICADO no PyPI como 0.11.1, 2026-11-24]** — release interino só de metadados
 (a pedido do Eduardo, antecipando o classificador Beta + autores corrigidos ao PyPI; sem

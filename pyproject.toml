@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pytspredit"
-version = "1.0.727"
+version = "1.0.737"
 description = "Time series prediction with tunable preprocessing (Python port of the R tspredit framework)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -12,7 +12,7 @@ license = { text = "MIT" }
 # Contributors to the pytspredit (Python) port. Roles follow the R Authors@R convention:
 # cre (maintainer) -> maintainers; aut (author) + ths (advisor) and ctb (contributor)
 # -> authors (PEP 621 has no separate contributor field); cph (copyright holder) ->
-# CEFET/RJ, noted below. ORCID of the maintainer: 0000-0002-0466-0626.
+# UFCIRJ, noted below. ORCID of the maintainer: 0000-0002-0466-0626.
 maintainers = [
   { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },
 ]
