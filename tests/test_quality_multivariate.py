@@ -36,7 +36,7 @@ def _load():
 def _mv():
     y = ts.datasets.tsd()["y"].to_numpy()
     x1 = np.concatenate([y[1:], y[-1:]])
-    x2 = pd.Series(y).rolling(3).mean().to_numpy()  # R stats::filter(sides=1)
+    x2 = pd.Series(y).rolling(3).mean().to_numpy(copy=True)  # R stats::filter(sides=1)
     mask = np.isnan(x2)
     x2[mask] = y[mask]
     return ts.ts_data_mv(pd.DataFrame({"y": y, "x1": x1, "x2": x2}), y="y")

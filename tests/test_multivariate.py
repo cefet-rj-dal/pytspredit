@@ -14,7 +14,7 @@ def _mv():
     """Build the canonical tsd-based multivariate data (mirrors the R examples)."""
     y = ts.datasets.tsd()["y"].to_numpy()
     x1 = np.concatenate([y[1:], y[-1:]])
-    x2 = pd.Series(y).rolling(3).mean().to_numpy()  # R stats::filter(sides=1)
+    x2 = pd.Series(y).rolling(3).mean().to_numpy(copy=True)  # R stats::filter(sides=1)
     mask = np.isnan(x2)
     x2[mask] = y[mask]
     df = pd.DataFrame({"y": y, "x1": x1, "x2": x2})
