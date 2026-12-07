@@ -14,11 +14,10 @@ Theory:
     number of levels. The scaling/wavelet coefficient families (Daubechies,
     least-asymmetric, coiflet, best-localized) come from Daubechies (1992).
 
-Canonical attribution:
-    This module is the canonical reference implementation of the MODWT for the toolkit, and
-    the R ``tspredit`` wavelet filter is backported to the same algorithm. Because the
-    MODWT is a deterministic linear transform, parity with the R ``wavelets`` package is
-    value-for-value (~5e-6 across all five filter families; c6 reconstructs to ~1e-6
+Properties:
+    Because the MODWT is a deterministic linear transform, parity with the R ``tspredit``
+    wavelet filter is value-for-value (~5e-6 across all five filter families; c6 reconstructs
+    to ~1e-6
     because the published coiflet coefficients are only approximately orthogonal, which is
     true in R as well). See ``develop/parity.md`` Section 5 (wavelet row).
 

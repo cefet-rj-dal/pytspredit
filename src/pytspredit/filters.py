@@ -540,10 +540,9 @@ class TsFilEmd(_Filter):
           Proceedings of the Royal Society A, 454, 903-995.
 
     Porting:
-        Mirrors ``ts_fil_emd.R``, built on the decomposition in :mod:`pytspredit.emd`
-        (the canonical reference for the algorithm; the R filter is backported to it).
+        Mirrors ``ts_fil_emd.R``, built on the decomposition in :mod:`pytspredit.emd`.
         Fidelity: adapted -- EMD is adaptive/stochastic, so parity is quality-level (the
-        denoising outcome), not value-wise. See ``develop/parity.md`` Section 5.4.
+        denoising outcome), not value-wise. See ``develop/parity_result.md``.
     """
 
     def __init__(self, engine: str = "emd", trials: int = 100,
@@ -576,8 +575,7 @@ class TsFilRemd(_Filter):
           1(1), 1-41.
 
     Porting:
-        Mirrors ``ts_fil_remd.R``, built on :mod:`pytspredit.emd` + ``FitCurvatureMin``
-        (the canonical reference for the EMD algorithm; the R filter is backported to it).
+        Mirrors ``ts_fil_remd.R``, built on :mod:`pytspredit.emd` + ``FitCurvatureMin``.
         Fidelity: adapted -- EMD is adaptive/stochastic, so parity is quality-level, not
         value-wise.
     """
@@ -643,10 +641,9 @@ class TsFilWavelet(_Filter):
           Analysis. Cambridge University Press.
 
     Porting:
-        Mirrors ``ts_fil_wavelet.R``, built on the MODWT in :mod:`pytspredit.wavelet`
-        (the canonical reference for the transform; the R filter is backported to it).
+        Mirrors ``ts_fil_wavelet.R``, built on the MODWT in :mod:`pytspredit.wavelet`.
         Fidelity: approximate (~5e-6 vs R; same algorithm/coefficients, different numeric
-        path). See ``develop/parity.md`` Section 5 (wavelet row).
+        path). See ``develop/parity_result.md``.
     """
 
     def __init__(self, filter: str | list[str] = "haar") -> None:

@@ -15,11 +15,9 @@ Theory:
     resulting IMFs to mitigate mode mixing. End effects are handled by reflecting the
     outermost extrema across the boundaries (Rilling et al. 2003).
 
-Canonical attribution:
-    This module is the canonical reference implementation of EMD/EEMD for the toolkit, and
-    the R ``tspredit`` decomposition filters are backported to the same algorithm. The
-    improvement (++), with evidence: exact reconstruction (the IMFs sum to the signal to
-    ~4e-16), denoising R-squared that matches or exceeds reference implementations on the
+Properties:
+    Exact reconstruction (the IMFs sum to the signal to ~4e-16), denoising R-squared that
+    matches or exceeds reference implementations on the
     package's outlier-removal use case, and roughly three orders of magnitude faster than
     the ``hht``-based reference at n~2048. See ``develop/parity.md`` Section 5.4.
 
