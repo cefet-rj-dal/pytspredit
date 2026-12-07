@@ -1,7 +1,9 @@
-# pytspredit
+# <img src='https://raw.githubusercontent.com/cefet-rj-dal/tspredit/master/inst/logo.png' alt='TSPredIT logo' align='centre' height='125' width='125'/> pytspredit
 
 [![PyPI version](https://img.shields.io/pypi/v/pytspredit.svg)](https://pypi.org/project/pytspredit/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pytspredit)](https://pypi.org/project/pytspredit/)
 [![Python versions](https://img.shields.io/pypi/pyversions/pytspredit.svg)](https://pypi.org/project/pytspredit/)
+[![GitHub Stars](https://img.shields.io/github/stars/cefet-rj-dal/pytspredit?logo=Github)](https://github.com/cefet-rj-dal/pytspredit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/cefet-rj-dal/pytspredit/blob/main/LICENSE)
 
 Python port of the R [tspredit](https://github.com/cefet-rj-dal/tspredit) — **time series

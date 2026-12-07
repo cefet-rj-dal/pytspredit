@@ -1,8 +1,9 @@
 # Planejamento — o que falta no pytspredit
 
 > Documento vivo. **Contém só o que resta fazer.** A história do que já foi concluído está
-> em `historico.md`; a correspondência de classes R↔Python em `mapeamento.md`; a metodologia
-> e a matriz de paridade em `parity.md`.
+> em `historico.md`; a correspondência de classes R↔Python em `parity.md`; a metodologia
+> e a matriz de paridade em `parity.md` (derivando de `../../pydaltoolbox/develop/parity.md`);
+> e a autoridade de documentação/auditoria em `documentation_authority.md`.
 
 Última atualização: 2026-12-05
 
@@ -11,7 +12,7 @@
 ## Onde estamos (resumo de 1 linha)
 
 Todo o `tspredit` portado; beta `0.13.0` concluído e **1.0.0 alcançado** — hoje em
-**pytspredit 1.0.737** (Production/Stable, numeração Boeing), com atualização institucional
+**pytspredit 2.0.777** (Production/Stable, numeração Boeing), com atualização institucional
 `CEFET/RJ → UFCIRJ` aplicada. Detalhe do caminho até aqui: `historico.md`.
 
 ---
@@ -23,11 +24,6 @@ Re-evidenciar sob **seed/regime-concordante** os dois vereditos ainda *asseridos
 *re-rodados*: **RNG do augmentation** (jitter/awareness/awaresmooth) e **RNG das folds do
 tuning** (`TsTune`/`TsIntegtune`). As linhas estocásticas dos regressores já citam seed/regime;
 é fechar essas duas.
-
-### 2. ⬜ Uniformização da paridade entre repositórios
-Acompanhar o plano transversal em `../../pydaltoolbox/develop/parity-uniformizacao.md` (padrão
-canônico, referências em JSON auto-contido). O pytspredit já está próximo do alvo (Fase C); fechar
-o alinhamento fino junto do núcleo.
 
 ---
 
@@ -65,6 +61,12 @@ estão em `historico.md`):
   **invariante da família** (não a representação), e **travar em `tests/test_quality_*.py` +
   `develop/parity/<fam>.R`**. **Bug em qualquer lado corrige-se nos dois repos.** Reference
   não é verdade: paridade é concordância **depois dos dois certos**.
+- **Autoridade de documentação:** seguir `documentation_authority.md` (docstrings, frases
+  proibidas, exemplos, badges dinâmicos sem versão fixa nos READMEs).
+- **Versionamento conduzido pelo Python (Boeing):** `pytspredit` lidera a sequência Boeing
+  (sempre ao menos uma sequência à frente do R `tspredit`, salvo quando já adiante). A cada
+  atualização do R no CRAN, o R sobe para igualar a versão Python vigente; o próximo avanço volta
+  a iniciar no Python.
 - **Como trabalhamos:** incremental, verde sempre (`ruff` + `pytest` + build dos exemplos);
   **branch por milestone** → push → Eduardo revisa no GitHub → ff-merge (sem `gh` aqui); nada
   na `main` sem o Eduardo pedir; cada upload ao PyPI exige o **"pode fazer"** dele.

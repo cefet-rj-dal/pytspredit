@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pytspredit"
-version = "1.0.737"
+version = "2.0.777"
 description = "Time series prediction with tunable preprocessing (Python port of the R tspredit framework)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -51,6 +51,7 @@ docs = ["jupytext>=1.16", "nbconvert>=7", "nbclient>=0.9", "ipykernel>=6"]
 [project.urls]
 Homepage = "https://github.com/cefet-rj-dal/pytspredit"
 Repository = "https://github.com/cefet-rj-dal/pytspredit"
+Examples = "https://github.com/cefet-rj-dal/pytspredit/blob/main/examples/README.md"
 "Bug Tracker" = "https://github.com/cefet-rj-dal/pytspredit/issues"
 
 [tool.hatch.build.targets.wheel]

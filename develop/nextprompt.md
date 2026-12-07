@@ -1,5 +1,5 @@
 Retomada do pytspredit (c:\Git\dal\pytspredit). Leia primeiro a memória [[pytspredit-port]],
-develop/planejamento.md (só o que falta), develop/historico.md (a história), develop/mapeamento.md
+develop/planejamento.md (só o que falta), develop/historico.md (a história), develop/parity.md
 e develop/parity.md. **O beta está PUBLICADO e em soak.**
 
 ESTADO ATUAL (2026-11-25)

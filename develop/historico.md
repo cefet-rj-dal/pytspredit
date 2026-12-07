@@ -395,3 +395,11 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
   exemplos) ✓**. `main` é a única branch de código nos dois repos.
 - **Próximo:** rodar a **0.13.0 em beta ~1 mês** → **1.0.0** estável. Detalhes e pendências em
   `planejamento.md`.
+
+
+## Governança unificada de documentação/paridade e alinhamento Boeing — 2.0.777 (2026-12-06)
+
+- Adotada a autoridade única `develop/documentation_authority.md` e consolidada a paridade em duas camadas (Design/API + Behavioral) no único `develop/parity.md` (removido `mapeamento.md`).
+- Padronizados logo, badges dinâmicos (incluindo `img.shields.io/pypi/dm/pytspredit`) e `[project.urls]` (`Examples`) sem versões fixas no `README.md`.
+- Formalizada a política de versionamento Boeing conduzida pelo Python e alinhada a versão para **2.0.777** (+1 sequência Boeing sobre o R 2.0.767).
+
