@@ -46,6 +46,12 @@ def _y(y) -> np.ndarray:
 class TsKnn(TsRegSW):
     """k-Nearest-Neighbors regression (``ts_knn``; FNN ``knn.reg``).
 
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor.
+        input_size (int | None): Number of lag inputs selected per window.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        k (int | None): Number of neighbors (default ``max(1, int(input_size / 3))``).
+
     References:
         - Cover TM, Hart PE (1967). Nearest neighbor pattern classification.
           IEEE Transactions on Information Theory, 13(1), 21-27.
@@ -71,6 +77,15 @@ class TsKnn(TsRegSW):
 
 class TsRf(TsRegSW):
     """Random Forest regression (``ts_rf``; R ``randomForest``).
+
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor.
+        input_size (int | None): Number of lag inputs selected per window.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        nodesize (int): Minimum samples per leaf (default ``1``).
+        ntree (int): Number of trees in the forest (default ``100``).
+        mtry (int | None): Features per split (default ``ceil(n_features / 3)``).
+        random_state (int | None): Random seed (default ``0``).
 
     References:
         - Breiman L (2001). Random forests. Machine Learning, 45(1), 5-32.
@@ -110,6 +125,15 @@ class TsSvm(TsRegSW):
 
     Mirrors ``e1071``'s ``scale=TRUE`` default by standardizing inputs and target.
 
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor.
+        input_size (int | None): Number of lag inputs selected per window.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        kernel (str): Kernel name: ``"radial"``, ``"linear"``, ``"polynomial"``, or
+            ``"sigmoid"`` (default ``"radial"``).
+        epsilon (float): Epsilon-tube width (default ``0.0``).
+        cost (float): Regularization penalty ``C`` (default ``10.0``).
+
     References:
         - Cortes C, Vapnik V (1995). Support-Vector Networks. Machine Learning,
           20, 273-297.
@@ -147,6 +171,15 @@ class TsSvm(TsRegSW):
 
 class TsMlp(TsRegSW):
     """Multilayer Perceptron regression (``ts_mlp``; R ``nnet``).
+
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor.
+        input_size (int | None): Number of lag inputs selected per window.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        size (int | None): Hidden-layer units (default ``ceil(input_size / 3)``).
+        decay (float): L2 weight decay penalty (default ``0.01``).
+        maxit (int): Maximum optimizer iterations (default ``1000``).
+        random_state (int | None): Random seed (default ``0``).
 
     References:
         - Rumelhart DE, Hinton GE, Williams RJ (1986). Learning representations
@@ -208,6 +241,15 @@ class TsElm(TsRegSW):
         targets (Huang, Zhu & Siew 2006). This removes iterative training and yields a
         least-squares solution. Here the hidden weights are uniform-positive with no bias
         (matching R's ``init_weights='uniform_positive'``, ``bias=FALSE``).
+
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor.
+        input_size (int | None): Number of lag inputs selected per window.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        nhid (int | None): Number of hidden neurons (default ``max(1, int(input_size / 3))``).
+        actfun (str): Activation function: ``"purelin"``, ``"sig"``, ``"relu"``,
+            ``"radbas"``, or ``"tribas"`` (default ``"purelin"``).
+        random_state (int | None): Random seed for hidden weights (default ``0``).
 
     References:
         - Huang G-B, Zhu Q-Y, Siew C-K (2006). Extreme Learning Machine: Theory

@@ -13,12 +13,17 @@ import warnings
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 import pytspredit as ts
 
 warnings.filterwarnings("ignore")
 
 _REF = Path(__file__).resolve().parents[1] / "develop" / "parity" / "filters_emd_ref.json"
+
+
+def _load():
+    return json.loads(_REF.read_text(encoding="utf-8"))
 
 
 def _r2(actual, pred):
@@ -39,11 +44,9 @@ def _outlier_dev(s):
     return abs(s[8] - 0.5 * (s[7] + s[9]))
 
 
+@pytest.mark.skipif(not _REF.exists(), reason="run develop/parity/filters_emd.R")
 def test_native_removes_outlier_at_least_as_well_as_hht():
-    if not _REF.exists():
-        import pytest
-        pytest.skip("parity reference not generated (run develop/parity/filters_emd.R)")
-    ref = json.loads(_REF.read_text())
+    ref = _load()
     yo = np.asarray(ref["input"], float)
     hht_filtered = np.asarray(ref["emd_filtered"], float)
     native = ts.TsFilEmd().fit(yo).transform(yo)

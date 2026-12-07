@@ -63,6 +63,13 @@ def _mse(values, prediction):
 class TsTune(DalTune):
     """Cross-validated grid search over ``input_size`` and model ranges (``ts_tune``).
 
+    Parameters:
+        input_size (int | Sequence[int]): Candidate input window sizes.
+        base_model: Prototype sliding-window regressor to clone and tune.
+        folds (int): Number of cross-validation folds (default ``10``).
+        ranges (dict | None): Hyperparameter grid mapping parameter names to candidate values.
+        seed (int): Random seed for fold partitioning (default ``0``).
+
     References:
         - Kohavi R (1995). A study of cross-validation and bootstrap for accuracy
           estimation and model selection. IJCAI.
@@ -140,6 +147,15 @@ class TsTune(DalTune):
 class TsIntegtune(TsTune):
     """Integrated tuning over input size, preprocessing, augmentation and model
     hyperparameters (``ts_integtune``).
+
+    Parameters:
+        input_size (int | Sequence[int]): Candidate input window sizes.
+        base_model: Prototype sliding-window regressor to clone and tune.
+        folds (int): Number of cross-validation folds (default ``10``).
+        ranges (dict | None): Hyperparameter grid for ``base_model``.
+        preprocess (Sequence | None): Candidate preprocessors (default ``[TsNormGminmax()]``).
+        augment (Sequence | None): Candidate augmenters (default ``[TsAugNone()]``).
+        seed (int): Random seed for fold partitioning (default ``0``).
 
     References:
         - Salles R, Pacitti E, Bezerra E, Marques C, Pacheco C, Oliveira C, Porto

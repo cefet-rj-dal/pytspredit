@@ -90,6 +90,12 @@ def _periodic_next(cycle: np.ndarray, context_size: int, history: np.ndarray) ->
 class TsDeterministic(TsReg):
     """Rule-based univariate predictor (``ts_deterministic``).
 
+    Parameters:
+        mode (str): Rule mode — ``"periodic"`` (seasonal naive) or ``"persist"`` (naive).
+        period (int | None): Cycle length (required when ``mode="periodic"``).
+        context_size (int | None): Context length used to match position in the cycle
+            (inferred automatically when ``None``).
+
     References:
         - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
           Practice, 3rd ed. OTexts. https://otexts.com/fpp3/ (naive/seasonal-naive
@@ -181,9 +187,17 @@ class TsDeterministic(TsReg):
 class TsPeriodic(TsDeterministic):
     """Periodic deterministic predictor (``ts_periodic``).
 
+    Parameters:
+        period (int): Cycle length to repeat.
+        context_size (int | None): Context length for cycle alignment (optional).
+
+    References:
+        - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
+          Practice, 3rd ed. OTexts. https://otexts.com/fpp3/ (seasonal naive baseline).
+
     Porting:
-        Mirrors ``ts_periodic.R`` (``ts_deterministic`` with ``mode='periodic'``).
-        Fidelity: exact.
+        Mirrors ``ts_deterministic.R`` (``ts_periodic``, i.e. ``ts_deterministic`` with
+        ``mode='periodic'``). Fidelity: exact.
     """
 
     def __init__(self, period, context_size=None) -> None:
@@ -193,9 +207,16 @@ class TsPeriodic(TsDeterministic):
 class TsPersist(TsDeterministic):
     """Persistence deterministic predictor (``ts_persist``).
 
+    Parameters:
+        None.
+
+    References:
+        - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
+          Practice, 3rd ed. OTexts. https://otexts.com/fpp3/ (naive persistence baseline).
+
     Porting:
-        Mirrors ``ts_persist.R`` (``ts_deterministic`` with ``mode='persist'``).
-        Fidelity: exact.
+        Mirrors ``ts_deterministic.R`` (``ts_persist``, i.e. ``ts_deterministic`` with
+        ``mode='persist'``). Fidelity: exact.
     """
 
     def __init__(self) -> None:

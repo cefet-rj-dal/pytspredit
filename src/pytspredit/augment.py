@@ -69,6 +69,9 @@ def _sd_within(x: np.ndarray) -> float:
 class TsAugNone(DalTransform):
     """Identity augmentation (``ts_aug_none``): returns the windows unchanged.
 
+    Parameters:
+        None.
+
     Porting:
         Mirrors ``ts_aug_none.R``. Fidelity: exact.
     """
@@ -108,6 +111,9 @@ class _AugStack(DalTransform):
 class TsAugFlip(_AugStack):
     """Mirror each window around its mean (``ts_aug_flip``).
 
+    Parameters:
+        None.
+
     References:
         - Wen Q, et al. (2021). Time Series Data Augmentation for Deep Learning:
           A Survey. IJCAI.
@@ -122,6 +128,9 @@ class TsAugFlip(_AugStack):
 
 class TsAugStretch(_AugStack):
     """Amplify within-window deviations by ``scale_factor`` (``ts_aug_stretch``).
+
+    Parameters:
+        scale_factor (float): Multiplicative stretch factor (default ``1.2``).
 
     References:
         - Wen Q, et al. (2021). Time Series Data Augmentation for Deep Learning:
@@ -143,6 +152,9 @@ class TsAugStretch(_AugStack):
 class TsAugShrink(TsAugStretch):
     """Shrink within-window deviations by ``scale_factor`` (``ts_aug_shrink``).
 
+    Parameters:
+        scale_factor (float): Multiplicative shrink factor (default ``0.8``).
+
     References:
         - Wen Q, et al. (2021). Time Series Data Augmentation for Deep Learning:
           A Survey. IJCAI.
@@ -157,6 +169,9 @@ class TsAugShrink(TsAugStretch):
 
 class TsAugJitter(_AugStack):
     """Add low-amplitude Gaussian noise (``ts_aug_jitter``); RNG-dependent.
+
+    Parameters:
+        random_state (int | None): Random seed for Gaussian noise (default ``0``).
 
     References:
         - Um JT, et al. (2017). Data augmentation of wearable sensor data for
@@ -190,6 +205,9 @@ class TsAugJitter(_AugStack):
 class TsAugWormhole(_AugStack):
     """Replace lag terms with older values via combinatorial windows (``ts_aug_wormhole``).
 
+    Parameters:
+        None.
+
     References:
         - Wen Q, et al. (2021). Time Series Data Augmentation for Deep Learning:
           A Survey. IJCAI.
@@ -217,6 +235,10 @@ class TsAugWormhole(_AugStack):
 
 class TsAugAwareness(DalTransform):
     """Recency-aware augmentation (``ts_aug_awareness``); RNG-dependent.
+
+    Parameters:
+        factor (int): Oversampling multiplier for recency-biased rows (default ``1``).
+        random_state (int | None): Random seed for sampling and noise (default ``0``).
 
     References:
         - Wen Q, et al. (2021). Time Series Data Augmentation for Deep Learning:
@@ -281,6 +303,10 @@ def _boxplot_outlier_idx(diff: np.ndarray) -> np.ndarray:
 
 class TsAugAwaresmooth(TsAugAwareness):
     """Recency-aware augmentation with progressive smoothing (``ts_aug_awaresmooth``).
+
+    Parameters:
+        factor (int): Oversampling multiplier for recency-biased rows (default ``1``).
+        random_state (int | None): Random seed for sampling and noise (default ``0``).
 
     References:
         - Wen Q, et al. (2021). Time Series Data Augmentation for Deep Learning:

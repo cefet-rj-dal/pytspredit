@@ -56,6 +56,9 @@ class TsNormNone(DalTransform):
 
     Leaves data unchanged but honours the pre/post-processing interface.
 
+    Parameters:
+        None.
+
     Porting:
         Mirrors ``ts_norm_none.R``. Fidelity: adapted.
         - The ``x``-path returns ``x`` unchanged (R returned the window matrix, a
@@ -90,6 +93,11 @@ class TsNormGminmax(_OutliersMixin, DalTransform):
 
     Maps the global training minimum to 0 and maximum to 1; the same scaling is
     inverted on predictions.
+
+    Parameters:
+        outliers: Optional outlier mitigator applied before estimating min/max
+            (default ``"default"`` uses :class:`~pydaltoolbox.OutliersBoxplot`; pass
+            ``None`` to disable).
 
     References:
         - Ogasawara E, Murta L, Zimbrão G, Mattoso M (2009). Neural networks
@@ -129,6 +137,10 @@ class TsNormGminmax(_OutliersMixin, DalTransform):
 
 class TsNormSwminmax(_OutliersMixin, DalTransform):
     """Sliding-window (per-row) min-max normalization (``ts_norm_swminmax``).
+
+    Parameters:
+        outliers: Optional outlier mitigator (default ``"default"`` uses
+            :class:`~pydaltoolbox.OutliersBoxplot`; pass ``None`` to disable).
 
     References:
         - Ogasawara E, Murta L, Zimbrão G, Mattoso M (2009). Neural networks
@@ -172,6 +184,11 @@ class TsNormDiff(_OutliersMixin, DalTransform):
     Reduces the window width by one (``t9..t0`` -> consecutive differences), then
     scales the differenced windows with global min-max. The target is expressed
     as the difference from the most recent input lag.
+
+    Parameters:
+        outliers: Optional outlier mitigator applied before estimating min/max
+            (default ``"default"`` uses :class:`~pydaltoolbox.OutliersBoxplot`; pass
+            ``None`` to disable).
 
     References:
         - Salles R, Assis L, Guedes G, Bezerra E, Porto F, Ogasawara E (2017).
@@ -264,6 +281,17 @@ class TsNormAn(DalTransform):
     and an optional local scale (sd or MAD), via one of four operators
     (``divide``, ``subtract``, ``softdivide``, ``asinh``), followed by global
     min-max.
+
+    Parameters:
+        outliers: Optional outlier mitigator applied after adaptive transform
+            (default ``"default"`` uses :class:`~pydaltoolbox.OutliersBoxplot`).
+        nw (int): Number of most-recent lags used for reference estimation (``0`` = all).
+        average (str): Center estimator: ``"mean"`` or ``"ema"`` (default ``"mean"``).
+        operation (str): Adaptive operator: ``"divide"``, ``"subtract"``,
+            ``"softdivide"``, or ``"asinh"`` (default ``"divide"``).
+        scale (str): Local scale estimator: ``"sd"``, ``"mad"``, or ``"none"`` (default ``"sd"``).
+        lambda_ (float): Level-to-scale blending weight (default ``1.0``).
+        epsilon (float): Numerical floor preventing division by zero (default ``1e-8``).
 
     References:
         - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M

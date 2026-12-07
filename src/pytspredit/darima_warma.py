@@ -114,13 +114,21 @@ def _inverse_safe(preprocess, data, x=None):
 class TsDarima(TsRegSW):
     """Delegated-differencing linear regressor (``ts_darima``).
 
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor (e.g.
+            :class:`TsNormDiff`, default :class:`TsNormNone`).
+        input_size (int | None): Number of lag columns passed to the linear fit.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        intercept (bool): Whether to include an intercept term (default ``True``).
+
     References:
         - Box GEP, Jenkins GM, Reinsel GC, Ljung GM (2015). Time Series Analysis:
           Forecasting and Control. Wiley.
         - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
           Practice, 3rd ed. OTexts. https://otexts.com/fpp3/
-        - Ogasawara E, et al. (2010). Adaptive normalization: a novel data
-          normalization approach for non-stationary time series. IJCNN.
+        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
+          (2010). Adaptive Normalization: A novel data normalization approach for
+          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
 
     Porting:
         Mirrors ``ts_darima.R``. Fidelity: exact.
@@ -226,13 +234,22 @@ def _warma_inverse_y(y, means, scales, steps):
 class TsWarma(TsRegSW):
     """Window ARMA-inspired linear regressor with local step normalization (``ts_warma``).
 
+    Parameters:
+        preprocess: Optional :class:`~pydaltoolbox.DalTransform` preprocessor.
+        input_size (int | None): Number of lag columns passed to the linear fit.
+        input_map: Optional :class:`TsLagmap` lag-selection strategy.
+        steps (int | None): Local window normalization order (``0``, ``1``, ``2``, or
+            ``None`` to select automatically via KPSS ``ndiffs``).
+        intercept (bool): Whether to include an intercept term (default ``True``).
+
     References:
         - Box GEP, Jenkins GM, Reinsel GC, Ljung GM (2015). Time Series Analysis:
           Forecasting and Control. Wiley.
         - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
           Practice, 3rd ed. OTexts. https://otexts.com/fpp3/
-        - Ogasawara E, et al. (2010). Adaptive normalization: a novel data
-          normalization approach for non-stationary time series. IJCNN.
+        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
+          (2010). Adaptive Normalization: A novel data normalization approach for
+          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
 
     Porting:
         Mirrors ``ts_warma.R``. Fidelity: approximate.

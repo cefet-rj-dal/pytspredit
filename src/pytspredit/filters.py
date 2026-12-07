@@ -49,6 +49,9 @@ class _Filter(DalTransform):
 class TsFilNone(_Filter):
     """Identity filter (``ts_fil_none``).
 
+    Parameters:
+        None.
+
     Porting:
         Mirrors ``ts_fil_none.R``. Fidelity: exact.
     """
@@ -59,6 +62,13 @@ class TsFilNone(_Filter):
 
 class TsFilMa(_Filter):
     """Moving average (``ts_fil_ma``).
+
+    Parameters:
+        ma (int): Trailing moving-average window length (default ``3``).
+
+    References:
+        - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
+          Practice, 3rd ed. OTexts. https://otexts.com/fpp3/ (moving average smoothing).
 
     Porting:
         Mirrors ``ts_fil_ma.R``. Fidelity: exact (native, ~5e-9).
@@ -74,6 +84,9 @@ class TsFilMa(_Filter):
 
 class TsFilEma(_Filter):
     """Exponential moving average (``ts_fil_ema``).
+
+    Parameters:
+        ema (int): Window span controlling the exponential decay weight (default ``3``).
 
     References:
         - Holt CC (1957). Forecasting trends and seasonals by exponentially
@@ -98,6 +111,9 @@ class TsFilEma(_Filter):
 class TsFilWinsor(_Filter):
     """Winsorization to the 5th/95th percentiles (``ts_fil_winsor``).
 
+    Parameters:
+        None.
+
     References:
         - Tukey JW (1962). The future of data analysis. Annals of Mathematical
           Statistics, 33(1), 1-67. (Winsorization in robust summaries)
@@ -114,6 +130,13 @@ class TsFilWinsor(_Filter):
 
 class TsFilRecursive(_Filter):
     """Recursive linear filter ``y[i] = x[i] + f*y[i-1]`` (``ts_fil_recursive``).
+
+    Parameters:
+        filter (float): Autoregressive feedback coefficient ``f``.
+
+    References:
+        - Oppenheim AV, Schafer RW (2009). Discrete-Time Signal Processing,
+          3rd ed. Prentice Hall (first-order recursive IIR filtering).
 
     Porting:
         Mirrors ``ts_fil_recursive.R``. Fidelity: exact (native, ~5e-9).
@@ -135,6 +158,13 @@ class TsFilRecursive(_Filter):
 class TsFilSmooth(_Filter):
     """Robust progressive smoothing of outlier jumps (``ts_fil_smooth``).
 
+    Parameters:
+        None.
+
+    References:
+        - Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley
+          (boxplot outlier fences and resistant smoothing).
+
     Porting:
         Mirrors ``ts_fil_smooth.R``. Fidelity: exact (native, ~5e-9).
     """
@@ -155,6 +185,10 @@ class TsFilSmooth(_Filter):
 
 class TsFilHp(_Filter):
     """Hodrick-Prescott filter, blended with the original (``ts_fil_hp``).
+
+    Parameters:
+        lambda_ (float): Smoothing penalty parameter (default ``100.0``).
+        preserve (float): Blend weight in ``[0, 1]`` on the original series (default ``0.9``).
 
     References:
         - Hodrick RJ, Prescott EC (1997). Postwar U.S. business cycles: an
@@ -187,6 +221,11 @@ class TsFilHp(_Filter):
 
 class TsFilFft(_Filter):
     """FFT low-pass smoothing with reflected padding + cosine roll-off (``ts_fil_fft``).
+
+    Parameters:
+        threshold (float): Cumulative AC spectral energy threshold in ``(0, 1]`` (default ``0.90``).
+        pad_pct (float): Reflected boundary padding fraction (default ``0.25``).
+        taper_pct (float): Cosine roll-off taper fraction beyond cutoff (default ``0.15``).
 
     References:
         - Cooley JW, Tukey JW (1965). An algorithm for the machine calculation of
@@ -281,6 +320,10 @@ class TsFilFft(_Filter):
 class TsFilGabor(_Filter):
     """One-dimensional Gabor smoothing (``ts_fil_gabor``).
 
+    Parameters:
+        window_size (float): Gaussian envelope standard deviation (default ``3``).
+        central_frequency (float): Carrier frequency in ``[0, 0.5]`` (default ``0.1``).
+
     References:
         - Gabor D (1946). Theory of communication. Journal of the IEE - Part III,
           93(26), 429-457.
@@ -322,6 +365,9 @@ class TsFilGabor(_Filter):
 
 class TsFilLowess(_Filter):
     """LOWESS smoothing (``ts_fil_lowess``).
+
+    Parameters:
+        f (float): Fraction of data used in each local regression (default ``0.2``).
 
     References:
         - Cleveland WS (1979). Robust locally weighted regression and smoothing
@@ -368,6 +414,9 @@ class _HoltWinters(_Filter):
 class TsFilSes(_HoltWinters):
     """Simple exponential smoothing (``ts_fil_ses``).
 
+    Parameters:
+        gamma (bool): Seasonal component flag kept for R signature parity (default ``False``).
+
     References:
         - Brown RG (1959). Statistical Forecasting for Inventory Control.
 
@@ -381,6 +430,9 @@ class TsFilSes(_HoltWinters):
 
 class TsFilQes(_HoltWinters):
     """Double (trend) exponential smoothing (``ts_fil_qes``).
+
+    Parameters:
+        gamma (bool): Seasonal component flag kept for R signature parity (default ``False``).
 
     References:
         - Winters PR (1960). Forecasting sales by exponentially weighted moving
@@ -396,6 +448,9 @@ class TsFilQes(_HoltWinters):
 
 class TsFilSeasAdj(_Filter):
     """Seasonal adjustment via STL (``ts_fil_seas_adj``).
+
+    Parameters:
+        frequency (int | None): Seasonal period (estimated via ACF peak when ``None``).
 
     References:
         - Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a
@@ -437,6 +492,9 @@ class TsFilSeasAdj(_Filter):
 class TsFilSpline(_Filter):
     """Cubic smoothing spline (``ts_fil_spline``).
 
+    Parameters:
+        spar (float | None): Smoothing penalty ``lam`` (GCV-selected when ``None``).
+
     References:
         - Craven P, Wahba G (1978). Smoothing noisy data with spline functions.
           Numerische Mathematik, 31, 377-403.
@@ -469,6 +527,10 @@ class TsFilSpline(_Filter):
 
 class TsFilKalman(_Filter):
     """Local-level Kalman filter smoothing (``ts_fil_kalman``; R uses KFAS).
+
+    Parameters:
+        H (float): Observation noise variance (default ``0.1``).
+        Q (float): State transition noise variance (default ``1.0``).
 
     References:
         - Kalman RE (1960). A new approach to linear filtering and prediction
@@ -538,6 +600,12 @@ class TsFilEmd(_Filter):
         - Huang, N. E., et al. (1998). The empirical mode decomposition and the
           Hilbert spectrum for nonlinear and non-stationary time series analysis.
           Proceedings of the Royal Society A, 454, 903-995.
+        - Wu, Z., & Huang, N. E. (2009). Ensemble Empirical Mode Decomposition: a
+          noise-assisted data analysis method. Advances in Adaptive Data Analysis,
+          1(1), 1-41.
+        - Rilling, G., Flandrin, P., & Goncalves, P. (2003). On empirical mode
+          decomposition and its algorithms. IEEE-EURASIP Workshop on Nonlinear
+          Signal and Image Processing (boundary mirroring).
 
     Porting:
         Mirrors ``ts_fil_emd.R``, built on the decomposition in :mod:`pytspredit.emd`.
@@ -568,6 +636,13 @@ class TsFilRemd(_Filter):
     Decomposes the series, scores each IMF's roughness, selects how many
     high-frequency IMFs to treat as noise from the cumulative-roughness curve (via
     :class:`pydaltoolbox.FitCurvatureMin`, capped by ``max_imfs``), and removes them.
+
+    Parameters:
+        engine (str): ``"emd"`` (default) or ``"eemd"`` (noise-assisted ensemble).
+        trials (int): Number of ensemble trials when ``engine="eemd"`` (default ``100``).
+        noise_width (float): Relative noise std when ``engine="eemd"`` (default ``0.05``).
+        max_imfs (int | None): Maximum number of IMFs to remove (default ``None``).
+        random_state (int | None): Random seed when ``engine="eemd"``.
 
     References:
         - Wu, Z., & Huang, N. E. (2009). Ensemble Empirical Mode Decomposition: a
@@ -638,7 +713,9 @@ class TsFilWavelet(_Filter):
         - Mallat, S. (1989). A theory for multiresolution signal decomposition.
           IEEE TPAMI, 11(7), 674-693.
         - Percival, D. B., & Walden, A. T. (2000). Wavelet Methods for Time Series
-          Analysis. Cambridge University Press.
+          Analysis. Cambridge University Press (MODWT pyramid algorithm).
+        - Daubechies, I. (1992). Ten Lectures on Wavelets. SIAM (Daubechies,
+          least-asymmetric, and coiflet filter coefficient families).
 
     Porting:
         Mirrors ``ts_fil_wavelet.R``, built on the MODWT in :mod:`pytspredit.wavelet`.

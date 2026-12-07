@@ -225,6 +225,15 @@ class TsArima(TsReg):
       the in-sample AICc proxy. ``max_order`` caps the bounds; ``cv_folds`` sets the
       number of rolling origins.
 
+    Parameters:
+        p (int | None): Autoregressive order (``None`` for automatic selection).
+        d (int | None): Differencing order (``None`` for automatic selection).
+        q (int | None): Moving-average order (``None`` for automatic selection).
+        auto (str): Automatic selection mode: ``"aicc"`` (default) or ``"cv"``.
+        max_order (int): Maximum candidate lag order for ``auto="cv"`` (default ``12``).
+        cv_folds (int): Number of rolling-origin folds for ``auto="cv"`` (default ``2``).
+        horizon (int | None): Forecast horizon matched during CV (default ``None``).
+
     References:
         - Box GEP, Jenkins GM, Reinsel GC, Ljung GM (2015). Time Series Analysis:
           Forecasting and Control. Wiley (ACF/PACF identification).
@@ -234,6 +243,9 @@ class TsArima(TsReg):
         - Tashman LJ (2000). Out-of-sample tests of forecasting accuracy: an analysis
           and review. International Journal of Forecasting, 16(4), 437-450
           (rolling-origin evaluation).
+        - Kwiatkowski D, Phillips PCB, Schmidt P, Shin Y (1992). Testing the null
+          hypothesis of stationarity against the alternative of a unit root.
+          Journal of Econometrics, 54(1-3), 159-178 (KPSS test).
 
     Porting:
         Mirrors ``ts_arima.R``. Fidelity: approximate (explicit ``(p,d,q)``) /

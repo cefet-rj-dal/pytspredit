@@ -243,12 +243,12 @@ MLE/float path) · **backend** (benign-numeric: params match, solver differs) ·
 
 ## 7. Release status
 
-| Side | Package | Version | State (2026-11-25) |
+| Side | Package | Version | State (2026-12-07) |
 |---|---|---|---|
-| Python | **pytspredit** | **0.12.1** | **Released to PyPI** (https://pypi.org/project/pytspredit/0.12.1/); `main` pushed. Adds the augment source-window map `df.attrs["idx"]` (mirrors R `attr(xa, "idx")`) that the augment examples use for the faceted original×augmented plot. |
-| Python | **pydaltoolbox** | 0.25.0 | Released to PyPI; TS plotting (`plot_series`/`plot_ts`/`plot_ts_pred`) **removed** — ownership moved to pytspredit. |
-| R | **tspredit** | 2.0.757 | On `main` (pushed); **CRAN-ready** (`R CMD check --as-cran`: 0 ERROR / 0 WARNING / 1 benign NOTE). Owns the TS plotting family (`grf_ts`/`grf_ts_pred`/`grf_series`), moved in from daltoolbox. **Eduardo submits to CRAN himself.** |
-| R | **daltoolbox** | 1.4.717 | On `main`; TS plot functions removed (ownership moved to tspredit). Eduardo publishes the R side. |
+| Python | **pytspredit** | **2.0.787** | **Released to PyPI** (`2.0.787`, aligned with R `2.0.787`). Full 3-layer parity audit green (`tests/test_quality_contract.py` added; `Parameters:` added across public algorithm classes; `test_quality_emd.py` aligned to `_load()`/`skipif`). |
+| Python | **pydaltoolbox** | 0.25.0+ | TS plotting (`plot_series`/`plot_ts`/`plot_ts_pred`) **removed** — ownership moved to `pytspredit`. |
+| R | **tspredit** | **2.0.787** | On `main`; **CRAN-ready**. Owns the TS plotting family (`grf_ts`/`grf_ts_pred`/`grf_series`/`ts_plot_mv`). Both-sides Layer 3 roxygen & hygiene audit clean (0 forbidden phrases, 0 `CEFET/RJ`, `@references` verified). |
+| R | **daltoolbox** | 1.4.717+ | On `main`; TS plot functions removed (ownership moved to `tspredit`). |
 
 **Plot-responsibility migration (sealed).** The time-series plotting family was moved out of
 (py)daltoolbox — a responsibility error, since the TS package is the consumer — into
@@ -396,7 +396,7 @@ melhoria de método (sem contraparte no R). O Ciclo 2 fechou **sem nenhuma dep n
 | `ts_lm_mv.R` | `TsLmMv` (reusa `_RLinear`) | ✅ 0.5.0 |
 | `ts_var.R` | `TsVar` (OLS nativo + AICc) | ✅ 0.5.0 |
 | `ts_arimax.R` | `TsArimax` (statsmodels ARIMA + exog) | ✅ 0.5.0 |
-| `ts_plot_mv.R` (`plot_ts_pred_mv`; `plot_ts_pred` vem do daltoolbox `grf_ts_pred.R`) | `plot_ts_pred`, `plot_ts_pred_mv` (matplotlib) | ✅ 0.5.0 |
+| `grf_series.R`, `grf_ts.R`, `grf_ts_pred.R`, `ts_plot_mv.R` | `plot_series`, `plot_ts`, `plot_ts_pred`, `plot_ts_pred_mv` (matplotlib) | ✅ 0.5.0 / 0.12.0 |
 
 ### Tuning (sobre `DalTune`)
 | R | Python | Status |
@@ -426,7 +426,7 @@ melhoria de método (sem contraparte no R). O Ciclo 2 fechou **sem nenhuma dep n
 - **✅ 0.7.0:** `ts_fil_emd`/`ts_fil_remd` — **nativo** (EMD/EEMD em `emd.py`), 0 dep.
 - **✅ 0.8.0:** `ts_fil_wavelet` — **nativo** (MODWT em `wavelet.py`), 0 dep.
 - **✅ 0.9.0:** `loadfulldata` — **0 dep** (CSV.gz/JSON.gz via urllib+pandas).
-- **⬜ Restante:** ++ auto-seleção ARIMA/ETS nativa (0.10.0); depois maturidade → 1.0.0.
+- **✅ 0.10.0+:** ARIMA++ (`auto="cv"` + `fit_arima` exportado nos dois lados) e migração da família de plots TS (`grf_*` / `plot_*`).
 
 > **Todo o `tspredit` está portado.** O Ciclo 2 fechou sem nenhuma dep nova (extras
 > `[emd]`/`[wavelet]`/`[bench]` eliminados).
@@ -434,14 +434,19 @@ melhoria de método (sem contraparte no R). O Ciclo 2 fechou **sem nenhuma dep n
 > Com o 0.6.0, o **Ciclo 1 está completo** — todo o `tspredit` portado exceto EMD/wavelet
 > e o `loadfulldata` remoto (as únicas peças com dep pesada).
 
-> **Auditoria dos 69 símbolos do `NAMESPACE`** (feita em 2026-11-19, no `planejamento.md`
-> §5.4): todos os `export()` do R estão cobertos pelo roadmap — nenhum ficou de fora.
+> **Auditoria dos 73 símbolos do `NAMESPACE`** (atualizada em 2026-12-07 contra `tspredit`
+> `2.0.787`): todos os `export()` do R estão mapeados 1:1 no `pytspredit` (75 entradas em
+> `__all__`) — nenhum ficou de fora.
 
 ---
 
-## Documentation, Credit & Examples Audit
+## Documentation, Credit & Examples Audit (2026-12-07 — Full 3-Layer Pass)
 
-- **Docstrings & roxygen:** M4/M6 credit audit complete (Python authors distinct from R `Authors@R`); `UFCIRJ` applied.
-- **Examples:** 104 Python notebooks (`notebooks/conversor.py`) = 1:1 with R (zero `.docx`).
-- **README & PyPI metadata:** logo + dynamic badges (`pypi/v`, `pypi/dm`, `pypi/pyversions`, `github/stars`, `License`), zero hardcoded versions.
-- **Contract guard:** `tests/test_quality_contract.py` to be replicated from `dalheimdall`.
+- **Layer 1 (Design & API):** 73/73 R `NAMESPACE` exports mapped 1:1 to `pytspredit` (`__all__` unique & complete, 75 symbols); TS plotting ownership consolidated in `tspredit`/`pytspredit`; zero Deep++ leakage.
+- **Layer 2 (Behavioral):** all 9 committed R-free quality guards (`datasets`, `emd`, `filters`, `lagmap`, `modelzoo`, `multivariate`, `normalization`, `regressors`, `wavelet`) + full test suite passing; `tests/test_quality_emd.py` aligned to `_REF` + `_load()` + `@pytest.mark.skipif`.
+- **Layer 3 — Docstrings & R roxygen (both sides):**
+  - Python `src/pytspredit/**/*.py`: 0 forbidden phrases (`FORBIDDEN_DOCSTRING_PHRASES`), 0 `CEFET/RJ` (`UFCIRJ` applied), `Parameters:` + `References:` + `Porting:` present on all public algorithm classes (exempting only base/container/identity no-op classes); every `Mirrors <file>.R` verified against `../tspredit/R/` (`TsPeriodic`/`TsPersist` corrected to cite `ts_deterministic.R`); references aligned 1:1 with R (`TsArima` +KPSS, `TsFilEmd` +Wu&Huang/Rilling, `TsFilWavelet` +Daubechies, `TsDarima`/`TsWarma` full Ogasawara et al. 2010 + DOI, `TsFilMa`/`TsFilRecursive`/`TsFilSmooth`/`TsPredBench` cited).
+  - R `../tspredit/R/*.R`: 0 forbidden phrases, 0 `CEFET/RJ`, `@references` verified across all exported model/algorithm files; corrected Ogasawara et al. (2010) author list in `ts_darima.R`/`ts_warma.R`, removed local draft PDF filename from `ts_warma.R`, added `@references` to `ts_deterministic.R`/`ts_fil_ma.R`/`ts_fil_recursive.R`/`ts_fil_smooth.R`, and regenerated `man/*.Rd` via `roxygen2::roxygenise()`.
+- **Layer 3 — Examples:** 104 Python notebooks (`notebooks/**/*.md` via `notebooks/conversor.py`) = 104 rendered `examples/**/*.md`, 0 `.docx`, 0 embedded tracebacks, 0 broken local links/images.
+- **Layer 3 — README & PyPI metadata:** logo + dynamic badges (`pypi/v`, `pypi/dm`, `pypi/pyversions`, `github/stars`, `License: MIT` on Python; `CRAN status`, `CRAN Downloads`, `GitHub Stars` on R), zero hardcoded versions on both sides, complete `[project.urls]` and clean sdist excludes.
+- **Layer 3 — Contract guard:** [`tests/test_quality_contract.py`](../tests/test_quality_contract.py) implemented and passing (enforces `__all__`, forbidden phrases, `Parameters:`/`References:`/`Porting:`, `Mirrors <file>.R`, rendered examples, README badges, and sibling R roxygen hygiene).

@@ -172,6 +172,17 @@ def _mutual_information(x, y, bins=8):
 class TsLagmap(DalBase):
     """Lag-selection strategy for sliding-window predictors (``ts_lagmap``).
 
+    Parameters:
+        method (str): Lag-selection strategy — one of ``"recent"``, ``"even"``,
+            ``"geom"``, ``"acf"``, ``"pacf"``, ``"peaks"``, ``"seasonal"``,
+            ``"acf_seasonal"``, ``"pacf_seasonal"``, ``"blocks"``, ``"mi"``, ``"mrmr"``.
+        seasonality (int | None): Explicit seasonal period (estimated via periodogram
+            when ``None``).
+        peak_basis (str): Correlation basis for ``"peaks"``/``"blocks"`` (``"acf"`` or
+            ``"pacf"``).
+        block_radius (int): Neighborhood radius around peak lags for ``"blocks"``.
+        bins (int): Number of quantile bins for ``"mi"`` and ``"mrmr"``.
+
     References:
         - Box GEP, Jenkins GM, Reinsel GC, Ljung GM (2015). Time Series Analysis:
           Forecasting and Control, 5th ed. Wiley. (ACF/PACF lag structure)

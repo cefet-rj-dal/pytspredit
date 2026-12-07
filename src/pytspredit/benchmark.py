@@ -58,6 +58,16 @@ class TsPredBench:
         ``nan`` metrics and the error message in ``error``; if ``True``, the
         exception propagates.
 
+    References:
+        - Salles R, Pacitti E, Bezerra E, Marques C, Pacheco C, Oliveira C, Porto
+          F, Ogasawara E (2023). TSPredIT: Integrated Tuning of Data Preprocessing
+          and Time Series Prediction Models. Lecture Notes in Computer Science.
+          doi:10.1007/978-3-662-68014-8_2
+
+    Porting:
+        No R counterpart (new Python benchmarking interface; ``tspredbench.R``
+        documents datasets only). Fidelity: n/a.
+
     Examples
     --------
     >>> import pytspredit as ts
