@@ -1,7 +1,7 @@
 # R ↔ Python parity — `tspredit` → `pytspredit`
 
 Reproducible artifacts that verify, family by family, that `pytspredit` reproduces the R
-package `tspredit`. Methodology and the authoritative verdict matrix: `../parity.md`.
+package `tspredit`. Methodology and the authoritative verdict matrix: `../parity_result.md` (standard: `../parity.md`).
 Canonical cross-port parity authority: `../../../pydaltoolbox/develop/parity.md` (§11).
 
 **Profile:** R — *reimplementation* (R and Python are independent implementations; tolerance

@@ -3,7 +3,7 @@
 > Documento vivo. **Contém só o que resta fazer.** A história do que já foi concluído está
 > em `historico.md`; a correspondência de classes R↔Python em `parity.md`; a metodologia
 > e a matriz de paridade em `parity.md` (derivando de `../../pydaltoolbox/develop/parity.md`);
-> e a autoridade de documentação/auditoria em `documentation_authority.md`.
+> e a autoridade de documentação/auditoria em `parity.md` (§4).
 
 Última atualização: 2026-12-05
 
@@ -61,7 +61,7 @@ estão em `historico.md`):
   **invariante da família** (não a representação), e **travar em `tests/test_quality_*.py` +
   `develop/parity/<fam>.R`**. **Bug em qualquer lado corrige-se nos dois repos.** Reference
   não é verdade: paridade é concordância **depois dos dois certos**.
-- **Autoridade de documentação:** seguir `documentation_authority.md` (docstrings, frases
+- **Autoridade de documentação:** seguir `parity.md` (§4) (docstrings, frases
   proibidas, exemplos, badges dinâmicos sem versão fixa nos READMEs).
 - **Versionamento conduzido pelo Python (Boeing):** `pytspredit` lidera a sequência Boeing
   (sempre ao menos uma sequência à frente do R `tspredit`, salvo quando já adiante). A cada
