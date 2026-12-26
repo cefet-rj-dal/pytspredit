@@ -127,7 +127,7 @@ def _cv_error(series, order, trend, folds: int, horizon: int,
     return float(np.mean(errs)) if errs else None
 
 
-def _auto_order_cv(series, max_order: int = 12, folds: int = 2, horizon=None,
+def _auto_order_cv(series, max_order: int = 12, folds: int = 3, horizon=None,
                    metric: str = "smape"):
     """ARIMA++ order selection: ACF/PACF-driven candidates + horizon-matched CV.
 
@@ -200,7 +200,7 @@ def _auto_order(series):
     return best[1], best[2], best[3]
 
 
-def fit_arima(series, auto="aicc", max_order=12, cv_folds=2, horizon=None,
+def fit_arima(series, auto="aicc", max_order=12, cv_folds=3, horizon=None,
               metric="smape"):
     """Automatic ARIMA fit -- the automatic order-selection entry point.
 
@@ -257,7 +257,7 @@ class TsArima(TsReg):
         q (int | None): Moving-average order (``None`` for automatic selection).
         auto (str): Automatic selection mode: ``"aicc"`` (default) or ``"cv"``.
         max_order (int): Maximum candidate lag order for ``auto="cv"`` (default ``12``).
-        cv_folds (int): Number of rolling-origin folds for ``auto="cv"`` (default ``2``).
+        cv_folds (int): Number of rolling-origin folds for ``auto="cv"`` (default ``3``).
         horizon (int | None): Forecast horizon matched during CV (default ``None``).
         metric (str): CV selection metric for ``auto="cv"``: ``"smape"`` (default,
             out-of-sample sMAPE) or ``"mase"`` (mean absolute scaled error, scaled by
@@ -290,7 +290,7 @@ class TsArima(TsReg):
     """
 
     def __init__(self, p=None, d=None, q=None, auto="aicc",
-                 max_order=12, cv_folds=2, horizon=None, metric="smape") -> None:
+                 max_order=12, cv_folds=3, horizon=None, metric="smape") -> None:
         super().__init__()
         self.p, self.d, self.q = p, d, q
         self.auto = auto                 # "aicc" (compact) or "cv" (ARIMA++)

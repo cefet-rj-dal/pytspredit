@@ -416,6 +416,19 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
   ao R na ordem selecionada; ordem sob `mase` fica **backend** (statsmodels vs `stats::arima`
   desempatam near-ties diferente — esperado para o seletor `++`).
 - Guard R-free: `tests/test_quality_arima_metric.py`. `ruff` limpo; `tests/test_arima.py` 10/10.
-- Versão Boeing alinhada para **2.0.797** (próximo número Boeing ≥ R 2.0.789). Promoção a
-  Produção no PyPI pendente de confirmação do Eduardo.
+- Versão Boeing alinhada para **2.0.797** (próximo número Boeing ≥ R 2.0.789). Publicada no
+  PyPI (2.0.797) e confirmada ao vivo. No R: branch mergeado na main, versão subida para
+  igualar o Python (2.0.797), `R CMD check --as-cran` OK (0/0/0), branch apagado — submissão
+  ao CRAN pendente do OK do Eduardo.
+
+
+## Default cv_folds=3 e virada de série 2.1.0 (2026-12-25)
+
+- `TsArima(auto="cv")`: default de origens de validação **`cv_folds` 2 → 3** (em `TsArima`,
+  `fit_arima`, `_auto_order_cv`), alinhando o default da biblioteca ao protocolo usado no
+  estudo WARMA++ (e ao R `tspredit 2.0.797`, que adotou o mesmo default). Paridade de defaults
+  restaurada entre R e Python.
+- **Fim da sequência Boeing:** 797 é o último modelo 7x7, então a próxima versão do Python
+  não cabia na numeração Boeing. Eduardo decidiu virar para **série 2.1.x**; esta release é a
+  **2.1.0**. (O R segue em 2.0.797 até o próximo avanço.)
 

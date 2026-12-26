@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pytspredit"
-version = "2.0.797"
+version = "2.1.0"
 description = "Time series prediction with tunable preprocessing (Python port of the R tspredit framework)"
 readme = "README.md"
 requires-python = ">=3.9"

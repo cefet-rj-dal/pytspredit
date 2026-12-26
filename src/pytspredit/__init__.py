@@ -78,7 +78,7 @@ from .tsdata import (
 )
 from .tune import TsIntegtune, TsTune
 
-__version__ = "2.0.797"
+__version__ = "2.1.0"
 
 __all__ = [
     "TsArima",
