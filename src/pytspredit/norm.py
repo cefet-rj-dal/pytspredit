@@ -355,6 +355,8 @@ class TsNormAn(DalTransform):
                       "last": lambda row: float(row[-1])}[self.average]
         def diff_mad(row: np.ndarray) -> float:
             changes = np.diff(row)
+            if changes.size == 0:
+                return 1.0
             local_scale = _mad(changes)
             if not np.isfinite(local_scale) or local_scale < self.epsilon:
                 local_scale = float(np.sqrt(np.mean(changes ** 2)))
