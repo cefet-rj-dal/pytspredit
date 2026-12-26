@@ -277,8 +277,8 @@ def _zero(row: np.ndarray) -> float:
 class TsNormAn(DalTransform):
     """Adaptive normalization (``ts_norm_an``).
 
-    Normalizes each window relative to an adaptive reference level (mean or EMA)
-    and an optional local scale (sd or MAD), via one of four operators
+    Normalizes each window relative to an adaptive reference level (mean, EMA,
+    or last value) and an optional local scale, via one of four operators
     (``divide``, ``subtract``, ``softdivide``, ``asinh``), followed by global
     min-max.
 
@@ -286,10 +286,12 @@ class TsNormAn(DalTransform):
         outliers: Optional outlier mitigator applied after adaptive transform
             (default ``"default"`` uses :class:`~pydaltoolbox.OutliersBoxplot`).
         nw (int): Number of most-recent lags used for reference estimation (``0`` = all).
-        average (str): Center estimator: ``"mean"`` or ``"ema"`` (default ``"mean"``).
+        average (str): Center estimator: ``"mean"``, ``"ema"``, or ``"last"``
+            (default ``"mean"``).
         operation (str): Adaptive operator: ``"divide"``, ``"subtract"``,
             ``"softdivide"``, or ``"asinh"`` (default ``"divide"``).
-        scale (str): Local scale estimator: ``"sd"``, ``"mad"``, or ``"none"`` (default ``"sd"``).
+        scale (str): Local scale estimator: ``"sd"``, ``"mad"``, ``"diff_mad"``
+            (MAD of recent first differences), or ``"none"`` (default ``"sd"``).
         lambda_ (float): Level-to-scale blending weight (default ``1.0``).
         epsilon (float): Numerical floor preventing division by zero (default ``1e-8``).
 
@@ -306,7 +308,8 @@ class TsNormAn(DalTransform):
           Statistics, 82(1), 50-61. doi:10.1111/obes.12325
 
     Porting:
-        Mirrors ``ts_norm_an.R`` + ``tsanutils.R``. Fidelity: exact.
+        Mirrors ``ts_norm_an.R`` + ``tsanutils.R``. Fidelity: exact for
+        the adaptive transformation and its inverse.
         - All four operators verified against R; the default ``outliers_boxplot``
           is applied to the transformed data (decisive for the ``divide`` case).
     """
@@ -321,12 +324,12 @@ class TsNormAn(DalTransform):
         lambda_: float = 1.0,
         epsilon: float = 1e-8,
     ) -> None:
-        if average not in ("mean", "ema"):
-            raise ValueError("average must be 'mean' or 'ema'.")
+        if average not in ("mean", "ema", "last"):
+            raise ValueError("average must be 'mean', 'ema', or 'last'.")
         if operation not in ("divide", "subtract", "softdivide", "asinh"):
             raise ValueError("operation must be divide/subtract/softdivide/asinh.")
-        if scale not in ("sd", "mad", "none"):
-            raise ValueError("scale must be sd/mad/none.")
+        if scale not in ("sd", "mad", "diff_mad", "none"):
+            raise ValueError("scale must be sd/mad/diff_mad/none.")
         self.outliers = OutliersBoxplot() if outliers == "default" else outliers
         self.nw = nw
         self.average = average
@@ -348,8 +351,17 @@ class TsNormAn(DalTransform):
 
     def _reference(self, values: np.ndarray):
         window = self._subset_recent(values)
-        center_fun = np.mean if self.average == "mean" else _ema
-        scale_fun = {"sd": _sd, "mad": _mad, "none": _zero}[self.scale]
+        center_fun = {"mean": np.mean, "ema": _ema,
+                      "last": lambda row: float(row[-1])}[self.average]
+        def diff_mad(row: np.ndarray) -> float:
+            changes = np.diff(row)
+            local_scale = _mad(changes)
+            if not np.isfinite(local_scale) or local_scale < self.epsilon:
+                local_scale = float(np.sqrt(np.mean(changes ** 2)))
+            return 1.0 if not np.isfinite(local_scale) or local_scale < self.epsilon else local_scale
+
+        scale_fun = {"sd": _sd, "mad": _mad,
+                     "diff_mad": diff_mad, "none": _zero}[self.scale]
         center = _row_apply(window, center_fun)
         scale_value = _row_apply(window, scale_fun)
         return center, scale_value
