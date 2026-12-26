@@ -403,3 +403,19 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
 - Padronizados logo, badges dinâmicos (incluindo `img.shields.io/pypi/dm/pytspredit`) e `[project.urls]` (`Examples`) sem versões fixas no `README.md`.
 - Formalizada a política de versionamento Boeing conduzida pelo Python e alinhada a versão para **2.0.777** (+1 sequência Boeing sobre o R 2.0.767).
 
+
+## Métrica MASE na seleção ARIMA++ (auto="cv") — 2.0.797 (2026-12-25)
+
+- Portada a mudança do R `tspredit 2.0.789` (branch `feat-arima-cv-metric`): `TsArima(auto="cv")`
+  ganhou o argumento `metric` (`"smape"` default, compatível; ou `"mase"`), threaded
+  `TsArima → fit_arima → _auto_order_cv → _cv_error`, com o helper `_mase(a, p, train)`
+  (MAE da previsão ÷ MAE naive de um passo in-sample; `nan` em prefixo constante → fold pulado).
+  É a mudança que selecionou os resultados do artigo `warma-jidm` (seleção interna por MASE).
+- **Smoke test R↔Python** (`develop/parity` + `Rscript` no `tspredit` branch): arithmetic do
+  helper **exata** (`_mase` 0.0, `_smape` 6e-16); caminho `smape` default inalterado e idêntico
+  ao R na ordem selecionada; ordem sob `mase` fica **backend** (statsmodels vs `stats::arima`
+  desempatam near-ties diferente — esperado para o seletor `++`).
+- Guard R-free: `tests/test_quality_arima_metric.py`. `ruff` limpo; `tests/test_arima.py` 10/10.
+- Versão Boeing alinhada para **2.0.797** (próximo número Boeing ≥ R 2.0.789). Promoção a
+  Produção no PyPI pendente de confirmação do Eduardo.
+

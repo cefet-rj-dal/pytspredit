@@ -162,6 +162,17 @@ must be evidenced" story in the project:
 Reusable law: **match the CV horizon to the forecast horizon.** Evidence lives in
 `develop/parity/autoarima_benchmark.py` (run manually; ~15–20 s/series), not the unit suite.
 
+**MASE selection metric (2.0.797, mirrors R 2.0.789 `feat-arima-cv-metric`).** `auto="cv"`
+gained a `metric` argument (`"smape"` default — backward compatible — or `"mase"`), threaded
+`TsArima → fit_arima → _auto_order_cv → _cv_error`, with an `_mase(a, p, train)` helper
+(forecast MAE ÷ in-sample naive one-step MAE; `nan` on a flat prefix, so that fold is
+skipped). This is the change that selected the manuscript results in `warma-jidm`. Verdict:
+the **metric arithmetic is `exact`** vs R (`arima_mase`/`arima_smape` on frozen vectors:
+`_mase` 0.0, `_smape` 6e-16); the default `smape` path is unchanged and still agrees with R
+on the selected order; the `mase`-selected *order* stays **`backend`** (statsmodels vs
+`stats::arima` MLE can break a near-tie differently — expected for the `++` selector). Guard:
+`tests/test_quality_arima_metric.py` (R-free; locks the helper values and metric selectability).
+
 ### 5.4 EMD on `tsd` — choosing the invariant when the natural one degenerates (0.7.0)
 `tsd` (a pure sine) is **degenerate for EMD**: IMF1 *is* the whole signal, so `y − IMF1` is a
 near-constant residual and any correlation-with-clean-signal invariant is meaningless. This
