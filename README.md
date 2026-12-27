@@ -55,7 +55,7 @@ be composed and tuned together.
 |---|---|
 | **Core data utilities** | `ts_data`, `ts_projection`, `ts_sample`, `adjust_ts_data`, `ts_head` |
 | **Regression base & metrics** | `TsReg`, `TsRegSW`, `mse_ts`, `smape_ts`, `r2_ts` |
-| **Normalizations** | `TsNormNone`, `TsNormGminmax`, `TsNormSwminmax`, `TsNormDiff`, `TsNormAn` (adaptive; 4 operators) |
+| **Normalizations** | `TsNormNone`, `TsNormGminmax`, `TsNormSwminmax`, `TsNormDiff`, `TsNormAn` (AN-divide, AN-subtract, AN-softdivide, AN-asinh; optional last-value center and difference-MAD scale), `TsAnEnvelope` (causal output projection) |
 | **Lag mapping** | `TsLagmap` (12 strategies: recent, even, geom, acf, pacf, peaks, seasonal, acf/pacf-seasonal, blocks, mutual information, mRMR) |
 | **Filters** | `TsFilNone`, `TsFilMa`, `TsFilEma`, `TsFilWinsor`, `TsFilRecursive`, `TsFilFft`, `TsFilSmooth`, `TsFilHp`, `TsFilGabor`, `TsFilLowess`, `TsFilSes`, `TsFilQes`, `TsFilSeasAdj`, `TsFilSpline`, `TsFilKalman`, `TsFilEmd`, `TsFilRemd`, `TsFilWavelet` |
 | **Augmentation** | `TsAugNone`, `TsAugFlip`, `TsAugStretch`, `TsAugShrink`, `TsAugJitter`, `TsAugWormhole`, `TsAugAwareness`, `TsAugAwaresmooth` |

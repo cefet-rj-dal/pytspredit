@@ -12,7 +12,7 @@
 ## Onde estamos (resumo de 1 linha)
 
 Todo o `tspredit` portado; beta `0.13.0` concluído e **1.0.0 alcançado** — hoje em
-**pytspredit 2.0.777** (Production/Stable, numeração Boeing), com atualização institucional
+**pytspredit 2.1.707** (Production/Stable, numeração Boeing), com atualização institucional
 `CEFET/RJ → UFCIRJ` aplicada. Detalhe do caminho até aqui: `historico.md`.
 
 ---
@@ -63,10 +63,10 @@ estão em `historico.md`):
   não é verdade: paridade é concordância **depois dos dois certos**.
 - **Autoridade de documentação:** seguir `parity.md` (§4) (docstrings, frases
   proibidas, exemplos, badges dinâmicos sem versão fixa nos READMEs).
-- **Versionamento conduzido pelo Python (Boeing):** `pytspredit` lidera a sequência Boeing
-  (sempre ao menos uma sequência à frente do R `tspredit`, salvo quando já adiante). A cada
-  atualização do R no CRAN, o R sobe para igualar a versão Python vigente; o próximo avanço volta
-  a iniciar no Python.
+- **Versionamento conduzido pelo Python (Boeing):** `pytspredit` lidera a sequência Boeing.
+  Após `2.0.797`, a série `2.1.x` foi aberta; por decisão atual do Eduardo, somente
+  sufixos Boeing são publicados, começando por `2.1.707`. A cada atualização do R no CRAN,
+  o R sobe para igualar a versão Python vigente; o próximo avanço volta a iniciar no Python.
 - **Como trabalhamos:** incremental, verde sempre (`ruff` + `pytest` + build dos exemplos);
   **branch por milestone** → push → Eduardo revisa no GitHub → ff-merge (sem `gh` aqui); nada
   na `main` sem o Eduardo pedir; cada upload ao PyPI exige o **"pode fazer"** dele.

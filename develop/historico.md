@@ -432,3 +432,14 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
   não cabia na numeração Boeing. Eduardo decidiu virar para **série 2.1.x**; esta release é a
   **2.1.0**. (O R segue em 2.0.797 até o próximo avanço.)
 
+## AN com referência de último valor e envelope causal — 2.1.707 (2026-12-27)
+
+- Integrada a variante `TsNormAn(average="last", scale="diff_mad")`, usada no estudo de AN.
+  O fallback da escala de diferenças evita o aviso em janelas de uma observação.
+- Adicionado `TsAnEnvelope`: estima, no histórico disponível, os extremos de mudanças
+  observadas em `h` passos e projeta previsões na escala original. É uma faixa empírica,
+  sem alegação de cobertura nominal. As 1.045 faixas do estudo IJCNN foram reproduzidas
+  exatamente pelo componente público.
+- Eduardo restabeleceu a convenção de publicar apenas versões Boeing. A série `2.1.x`
+  segue com o primeiro sufixo Boeing, `2.1.707`.
+
