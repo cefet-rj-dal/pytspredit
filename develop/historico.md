@@ -443,3 +443,27 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
 - Eduardo restabeleceu a convenção de publicar apenas versões Boeing. A série `2.1.x`
   segue com o primeiro sufixo Boeing, `2.1.707`.
 
+## AN-shift (gearbox `TsAn`), operador `stab` e detecção de lag — 2.1.717 (2026-12-27)
+
+- **`asinh` clássico removido, `stab` no lugar.** O operador `asinh` (poucos dias de vida,
+  nunca usado) saiu; `operation="stab"` é o asinh estabilizador de variância com joelho
+  preso ao nível `a = max(R0^(1-π)·|c|^π, κ·S_floor)`: linear perto do nível (limite
+  subtract, π→0) e logarítmico nos grandes movimentos (limite divide, π→1), sem
+  singularidade perto de zero; π estimado causalmente das janelas. **Paridade R↔Python
+  exata** (`ts_norm_an.R` + `tsanutils.R`, verificada valor-a-valor tol 1e-9); galeria de
+  exemplos do R renomeada de asinh para stab e re-renderizada.
+- **`TsAn` é a AN** — o gearbox AN-shift causal, ciente do horizonte, é o ponto de entrada
+  da normalização adaptativa. Escolhe uma marcha por horizonte — S (subtract), L (lastvalue),
+  D (divide saturado = `stab` com π=1) — a partir do horizonte, da admissibilidade da série
+  e da confiança do expoente de variância; calibra com min-max de sucessores
+  (`TsNormAnMargin`) e projeta a previsão invertida no envelope causal de horizonte. O
+  operador `divide` ficou intocado (preserva a paridade R); o divide saturado mora na marcha D.
+- **`TsAbstractAn`**: base abstrata da família AN; `TsNormAn` continua como container de
+  operador de baixo nível, não mais em primeiro plano.
+- **Detecção automática de lag** em `TsAn` (`automatic_lag_detection=True` por default):
+  com a série, detecta os lags PACF significativos (`detect_lags`, Yule-Walker, limiar
+  1.96/√n) até o teto da janela `m` (não um número fixo) e os guarda em `.lags`, como nos
+  experimentos IJCNN.
+- `TsAnEnvelope` virou as funções `an_envelope_bounds`/`apply_an_envelope` (faixa causal
+  stateless). Suíte verde (305 testes), `ruff` limpo. Versão Boeing **2.1.717**.
+
