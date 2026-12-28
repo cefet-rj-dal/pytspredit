@@ -14,6 +14,7 @@ from .an import (
     TsNormAnMargin,
     an_admissible,
     choose_gear,
+    detect_lags,
     variance_exponent,
 )
 from .an_envelope import an_envelope_bounds, apply_an_envelope
@@ -158,6 +159,7 @@ __all__ = [
     "apply_an_envelope",
     "choose_gear",
     "datasets",
+    "detect_lags",
     "fit_arima",
     "mse_ts",
     "plot_series",

@@ -106,6 +106,37 @@ def test_clamp_uses_causal_envelope():
     assert lo <= shift.clamp(history[-1], history) <= hi
 
 
+# -- automatic lag detection ---------------------------------------------
+def test_detect_lags_finds_lag_one_and_respects_window_ceiling():
+    rng = np.random.default_rng(5)
+    ar1 = np.zeros(400)
+    for t in range(1, ar1.size):
+        ar1[t] = 0.8 * ar1[t - 1] + rng.standard_normal()
+    lags = ts.detect_lags(ar1, max_lag=7)
+    assert 1 in lags
+    assert max(lags) <= 7  # ceiling is the window, not a fixed number
+
+
+def test_detect_lags_fallback_when_unresolvable():
+    assert ts.detect_lags(np.arange(4.0), max_lag=7) == (1,)
+
+
+def test_automatic_lag_detection_default_on_and_bounded_by_window():
+    rng = np.random.default_rng(6)
+    series = np.cumsum(rng.standard_normal(300)) + 10.0
+    shift = ts.TsAn(horizon=1, series=series, gear="S", m=7)
+    assert shift.automatic_lag_detection is True
+    assert shift.lags is not None and max(shift.lags) <= 7
+
+
+def test_automatic_lag_detection_can_be_disabled():
+    rng = np.random.default_rng(7)
+    series = np.cumsum(rng.standard_normal(300)) + 10.0
+    shift = ts.TsAn(horizon=1, series=series, gear="S",
+                    automatic_lag_detection=False)
+    assert shift.lags is None
+
+
 def test_known_next_gear_is_margin_calibrated():
     rng = np.random.default_rng(4)
     series = np.cumsum(rng.standard_normal(200)) + 80.0

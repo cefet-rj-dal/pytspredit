@@ -46,6 +46,7 @@ Porting:
 from __future__ import annotations
 
 import numpy as np
+from statsmodels.tsa.stattools import pacf
 
 from .an_envelope import an_envelope_bounds, apply_an_envelope
 from .norm import TsAbstractAn, TsNormAn, _values
@@ -55,8 +56,35 @@ __all__ = [
     "TsNormAnMargin",
     "an_admissible",
     "choose_gear",
+    "detect_lags",
     "variance_exponent",
 ]
+
+
+def detect_lags(series, max_lag: int) -> tuple[int, ...]:
+    """Significant causal PACF lags of ``series``, up to ``max_lag`` (the window).
+
+    Returns the lags whose partial autocorrelation (Yule-Walker ``"ywm"``)
+    exceeds the ``1.96 / sqrt(n)`` significance band, searched only as far as
+    the window ``max_lag`` allows and as the sample permits
+    (``len(series) // 2 - 1``, a statsmodels requirement). Falls back to
+    ``(1,)`` when none is significant or the PACF cannot be computed. This is
+    the automatic lag detection used in the IJCNN runs; the search ceiling is
+    the window size, not a fixed number.
+    """
+    values = np.asarray(series, dtype=float)
+    if max_lag < 1:
+        raise ValueError("max_lag (the window size) must be positive")
+    limit = min(max_lag, len(values) // 2 - 1)
+    if limit < 1:
+        return (1,)
+    threshold = 1.96 / np.sqrt(len(values))
+    try:
+        scores = pacf(values, nlags=limit, method="ywm")[1:]
+        lags = np.flatnonzero(np.isfinite(scores) & (np.abs(scores) > threshold)) + 1
+    except Exception:  # noqa: BLE001 - PACF has a documented lag-one fallback
+        lags = np.array([], dtype=int)
+    return tuple(int(v) for v in lags) if len(lags) else (1,)
 
 
 class TsNormAnMargin(TsNormAn):
@@ -223,8 +251,13 @@ class TsAn(TsAbstractAn):
             given, the gear uses the successor-margin calibration
             (:class:`TsNormAnMargin`), otherwise a plain
             :class:`~pytspredit.norm.TsNormAn`.
-        m (int): Trailing window width for the gear and the variance-exponent
-            estimator (default ``7``).
+        m (int): Window width -- the gear's trailing window, the
+            variance-exponent estimator's window, and the ceiling for automatic
+            lag detection (default ``7``).
+        automatic_lag_detection (bool): When ``True`` (default) and ``series``
+            is given, detect the significant causal PACF lags up to the window
+            ``m`` (:func:`detect_lags`) and store them in :attr:`lags`; when
+            ``False``, leave :attr:`lags` unset and use ``m`` as given.
         margin (float): Successor margin (default ``0.1``).
         gear (str | None): Force ``"S"``/``"L"``/``"D"`` and skip selection.
         pi_hat, se (float | None): Precomputed variance exponent and its SE.
@@ -241,6 +274,8 @@ class TsAn(TsAbstractAn):
 
     Attributes:
         gear (str): The resolved gear.
+        lags (tuple[int, ...] | None): Detected significant lags when automatic
+            lag detection ran, else ``None``.
         pi_hat, se (float | None): The diagnostics used (if estimated/given).
         admissible (bool | None): The admissibility used (if estimated/given).
 
@@ -254,7 +289,8 @@ class TsAn(TsAbstractAn):
     """
 
     def __init__(self, horizon: int, series=None, known_next=None, m: int = 7,
-                 margin: float = 0.1, gear: str | None = None,
+                 automatic_lag_detection: bool = True, margin: float = 0.1,
+                 gear: str | None = None,
                  pi_hat: float | None = None, se: float | None = None,
                  admissible: bool | None = None, confidence: float = 1.0,
                  divide_max_horizon: int = 1, holdout: int = 0,
@@ -263,6 +299,10 @@ class TsAn(TsAbstractAn):
         super().__init__()
         self.horizon = int(horizon)
         self.m = int(m)
+        self.automatic_lag_detection = automatic_lag_detection
+        self.lags: tuple[int, ...] | None = None
+        if automatic_lag_detection and series is not None:
+            self.lags = detect_lags(series, max_lag=self.m)
         if gear is None:
             if pi_hat is None or se is None or admissible is None:
                 if series is None:
