@@ -279,7 +279,7 @@ class TsNormAn(DalTransform):
 
     Normalizes each window relative to an adaptive reference level (mean, EMA,
     or last value) and an optional local scale, via one of four operators
-    (``divide``, ``subtract``, ``softdivide``, ``asinh``), followed by global
+    (``divide``, ``subtract``, ``softdivide``, ``stab``), followed by global
     min-max.
 
     Parameters:
@@ -289,10 +289,20 @@ class TsNormAn(DalTransform):
         average (str): Center estimator: ``"mean"``, ``"ema"``, or ``"last"``
             (default ``"mean"``).
         operation (str): Adaptive operator: ``"divide"``, ``"subtract"``,
-            ``"softdivide"``, or ``"asinh"`` (default ``"divide"``).
+            ``"softdivide"``, or ``"stab"`` (default ``"divide"``).
+            ``"stab"`` is a variance-stabilizing asinh with a level-tied knee
+            ``a = max(R0^(1-pi)*|c|^pi, kappa*S_floor)``: linear near the center
+            (``subtract`` limit, ``pi->0``) and logarithmic for large moves
+            (divisive limit, ``pi->1``), with no singularity when the level is
+            near zero. ``pi`` is estimated causally from the training windows
+            unless ``stab_pi`` is given.
         scale (str): Local scale estimator: ``"sd"``, ``"mad"``, ``"diff_mad"``
             (MAD of recent first differences), or ``"none"`` (default ``"sd"``).
         lambda_ (float): Level-to-scale blending weight (default ``1.0``).
+        kappa (float): Relative scale floor for ``"stab"`` as a fraction of the
+            median local scale (default ``0.1``); guards the near-zero regime.
+        stab_pi (float | None): Fixed variance exponent for ``"stab"`` in
+            ``[0, 1]``; ``None`` estimates it causally (default ``None``).
         epsilon (float): Numerical floor preventing division by zero (default ``1e-8``).
 
     References:
@@ -310,8 +320,12 @@ class TsNormAn(DalTransform):
     Porting:
         Mirrors ``ts_norm_an.R`` + ``tsanutils.R``. Fidelity: exact for
         the adaptive transformation and its inverse.
-        - All four operators verified against R; the default ``outliers_boxplot``
-          is applied to the transformed data (decisive for the ``divide`` case).
+        - All four operators are verified against R; the default
+          ``outliers_boxplot`` is applied to the transformed data (decisive for
+          the ``divide`` case).
+        - ``"stab"`` (variance-stabilizing asinh) is mirrored in
+          ``ts_norm_an.R`` + ``tsanutils.R``; the causal ``pi`` estimator and
+          the level-tied knee are shared across both languages.
     """
 
     def __init__(
@@ -322,12 +336,14 @@ class TsNormAn(DalTransform):
         operation: str = "divide",
         scale: str = "sd",
         lambda_: float = 1.0,
+        kappa: float = 0.1,
+        stab_pi: float | None = None,
         epsilon: float = 1e-8,
     ) -> None:
         if average not in ("mean", "ema", "last"):
             raise ValueError("average must be 'mean', 'ema', or 'last'.")
-        if operation not in ("divide", "subtract", "softdivide", "asinh"):
-            raise ValueError("operation must be divide/subtract/softdivide/asinh.")
+        if operation not in ("divide", "subtract", "softdivide", "stab"):
+            raise ValueError("operation must be divide/subtract/softdivide/stab.")
         if scale not in ("sd", "mad", "diff_mad", "none"):
             raise ValueError("scale must be sd/mad/diff_mad/none.")
         self.outliers = OutliersBoxplot() if outliers == "default" else outliers
@@ -336,7 +352,12 @@ class TsNormAn(DalTransform):
         self.operation = operation
         self.scale = scale
         self.lambda_ = lambda_
+        self.kappa = kappa
+        self.stab_pi = stab_pi
         self.epsilon = epsilon
+        self.R0_: float | None = None
+        self.pi_: float | None = None
+        self.sfloor_: float | None = None
         self.gmin: float | None = None
         self.gmax: float | None = None
         self.grange: float | None = None
@@ -377,6 +398,38 @@ class TsNormAn(DalTransform):
     def _ref_scale(self, center: np.ndarray, scale_value: np.ndarray) -> np.ndarray:
         return np.sqrt(scale_value ** 2 + (self.lambda_ * center) ** 2 + self.epsilon ** 2)
 
+    def _stab_knee(self, center: np.ndarray) -> np.ndarray:
+        """Level-tied asinh knee ``a = max(R0^(1-pi)*|c|^pi, kappa*S_floor)``."""
+        pi = self.stab_pi if self.stab_pi is not None else (self.pi_ or 0.0)
+        r0 = self.R0_ if self.R0_ is not None else 1.0
+        sfloor = self.sfloor_ if self.sfloor_ is not None else self.epsilon
+        floor = max(self.kappa * sfloor, self.epsilon)
+        a = np.exp((1.0 - pi) * np.log(r0) + pi * np.log(np.abs(center) + self.epsilon))
+        return np.maximum(a, floor)
+
+    def _fit_stab_params(self, values: np.ndarray) -> None:
+        """Estimate causal R0, scale floor, and variance exponent pi from windows."""
+        window = self._subset_recent(values)
+        mean_m = window.mean(axis=1)
+        sd = (np.std(window, axis=1, ddof=1) if window.shape[1] > 1
+              else np.zeros(len(window)))
+        pos = sd[sd > 0]
+        self.R0_ = max(10.0 * float(np.max(np.abs(values))), self.epsilon)
+        self.sfloor_ = float(np.median(pos)) if pos.size else self.epsilon
+        self.pi_ = 0.0
+        if (self.stab_pi is None and len(values) >= 30
+                and (np.all(mean_m > 0) or np.all(mean_m < 0))):
+            floor = max(float(np.median(pos)) * 0.01, self.epsilon) if pos.size else self.epsilon
+            x = np.log(np.abs(mean_m) + floor)
+            y = np.log(sd + floor)
+            var = float(np.var(x))
+            if var > 1e-10:
+                raw = float(np.clip(np.cov(x, y, bias=True)[0, 1] / var, 0.0, 1.0))
+                span_x = float(np.quantile(x, 0.9) - np.quantile(x, 0.1))
+                span_y = float(np.quantile(y, 0.9) - np.quantile(y, 0.1))
+                support = float(min(1.0, span_x / max(span_y, self.epsilon)))
+                self.pi_ = raw * support
+
     def _forward(self, data: np.ndarray, center: np.ndarray, scale_value: np.ndarray) -> np.ndarray:
         c = center[:, None] if data.ndim == 2 else center
         s = scale_value[:, None] if data.ndim == 2 else scale_value
@@ -386,8 +439,9 @@ class TsNormAn(DalTransform):
             return data - c
         if self.operation == "softdivide":
             return (data - c) / self._ref_scale(c, s)
-        rs = self._ref_scale(c, s)  # asinh
-        return np.arcsinh(data / rs) - np.arcsinh(c / rs)
+        a = self._stab_knee(center)  # stab
+        a = a[:, None] if data.ndim == 2 else a
+        return a * np.arcsinh((data - c) / a)
 
     def _inverse(self, data: np.ndarray, center: np.ndarray, scale_value: np.ndarray) -> np.ndarray:
         c = center[:, None] if data.ndim == 2 else center
@@ -399,12 +453,15 @@ class TsNormAn(DalTransform):
             return data + c
         if self.operation == "softdivide":
             return c + data * self._ref_scale(c, s)
-        rs = self._ref_scale(c, s)  # asinh
-        return rs * np.sinh(data + np.arcsinh(c / rs))
+        a = self._stab_knee(center)  # stab
+        a = a[:, None] if data.ndim == 2 else a
+        return c + a * np.sinh(np.clip(data / a, -50.0, 50.0))
 
     # -- DalTransform API -----------------------------------------------------
     def fit(self, data, **kwargs) -> TsNormAn:
         values = _values(data)
+        if self.operation == "stab":
+            self._fit_stab_params(values)
         center, scale_value = self._reference(values)
         transformed = self._forward(values, center, scale_value)
         if self.outliers is not None:

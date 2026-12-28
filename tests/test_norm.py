@@ -49,7 +49,7 @@ def test_an_operators_roundtrip():
         {},
         {"operation": "subtract"},
         {"average": "ema", "operation": "softdivide", "scale": "mad"},
-        {"operation": "asinh", "scale": "sd"},
+        {"operation": "stab", "scale": "sd"},
     ]:
         n = ts.TsNormAn(**kwargs).fit(w)
         tr = n.transform(w)

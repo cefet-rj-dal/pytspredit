@@ -32,7 +32,7 @@ _BUILDERS = {
     "an_default": lambda: ts.TsNormAn(),
     "an_subtract": lambda: ts.TsNormAn(operation="subtract"),
     "an_ema_softdiv_mad": lambda: ts.TsNormAn(average="ema", operation="softdivide", scale="mad"),
-    "an_asinh_sd": lambda: ts.TsNormAn(operation="asinh", scale="sd"),
+    "an_stab_sd": lambda: ts.TsNormAn(operation="stab", scale="sd"),
     "an_last_diff_mad": lambda: ts.TsNormAn(outliers=None, nw=7, average="last",
                                              operation="softdivide", scale="diff_mad",
                                              lambda_=0),

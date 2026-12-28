@@ -26,7 +26,7 @@ builders <- list(
   an_default         = function() ts_norm_an(),
   an_subtract        = function() ts_norm_an(operation = "subtract"),
   an_ema_softdiv_mad = function() ts_norm_an(average = "ema", operation = "softdivide", scale = "mad"),
-  an_asinh_sd        = function() ts_norm_an(operation = "asinh", scale = "sd"),
+  an_stab_sd         = function() ts_norm_an(operation = "stab", scale = "sd"),
   an_last_diff_mad   = function() ts_norm_an(outliers = NULL, nw = 7L,
     average = "last", operation = "softdivide", scale = "diff_mad", lambda = 0)
 )
