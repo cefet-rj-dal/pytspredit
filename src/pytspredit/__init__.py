@@ -9,7 +9,7 @@ scikit-learn / numpy / pandas / statsmodels with thin adapters.
 from __future__ import annotations
 
 from . import datasets
-from .an_envelope import TsAnEnvelope
+from .an_envelope import an_envelope_bounds, apply_an_envelope
 from .arima import TsArima, fit_arima
 from .augment import (
     TsAugAwareness,
@@ -82,7 +82,6 @@ from .tune import TsIntegtune, TsTune
 __version__ = "2.1.707"
 
 __all__ = [
-    "TsAnEnvelope",
     "TsArima",
     "TsArimax",
     "TsAugAwareness",
@@ -143,6 +142,8 @@ __all__ = [
     "TsWarma",
     "adjust_ts_data",
     "adjust_ts_data_mv",
+    "an_envelope_bounds",
+    "apply_an_envelope",
     "datasets",
     "fit_arima",
     "mse_ts",
