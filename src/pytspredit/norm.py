@@ -19,6 +19,8 @@ sliding-window pipeline invokes them sequentially.
 """
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
+
 import numpy as np
 import pandas as pd
 from pydaltoolbox import DalTransform, OutliersBoxplot
@@ -274,8 +276,42 @@ def _zero(row: np.ndarray) -> float:
     return 0.0
 
 
-class TsNormAn(DalTransform):
-    """Adaptive normalization (``ts_norm_an``).
+class TsAbstractAn(DalTransform, ABC):
+    """Abstract base for the adaptive-normalization family.
+
+    An adaptive normalization learns a per-window reference (an adaptive level
+    and an optional local scale) and maps each window onto a common range,
+    exposing the daltoolbox ``fit`` / ``transform`` / ``inverse_transform``
+    contract. Concrete members are the operator container :class:`TsNormAn`
+    (and its successor-margin variant
+    :class:`~pytspredit.an.TsNormAnMargin`) and the horizon-aware gearbox
+    :class:`~pytspredit.an.TsAn`, which is the adaptive normalization to reach
+    for in a forecasting pipeline.
+
+    Porting:
+        Interface only; no R counterpart.
+    """
+
+    @abstractmethod
+    def fit(self, data, **kwargs):
+        """Learn the adaptive references and the global range."""
+
+    @abstractmethod
+    def transform(self, data, x=None, **kwargs):
+        """Map windows (or an aligned target ``x``) onto the common range."""
+
+    @abstractmethod
+    def inverse_transform(self, data, x=None, **kwargs):
+        """Invert :meth:`transform` back to the original units."""
+
+
+class TsNormAn(TsAbstractAn):
+    """Adaptive normalization operator container (``ts_norm_an``).
+
+    This is the low-level building block that applies a single adaptive
+    operator; in a forecasting pipeline prefer the gearbox
+    :class:`~pytspredit.an.TsAn`, which selects and configures one of these per
+    horizon.
 
     Normalizes each window relative to an adaptive reference level (mean, EMA,
     or last value) and an optional local scale, via one of four operators

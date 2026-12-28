@@ -34,6 +34,7 @@ FORBIDDEN_DOCSTRING_PHRASES = (
 
 # Base framework / container / data-structure classes exempt from algorithm paper citations.
 _BASE_OR_CONTAINER_CLASSES = {
+    "TsAbstractAn",
     "TsDataMv",
     "TsMvPrediction",
     "TsMvSpec",
