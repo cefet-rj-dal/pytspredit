@@ -507,3 +507,19 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
   `library(tspredit)`; `pydaltoolboxdp` e `reproduce` já conformes) e `msc-aline/tspredit-an`
   (`ijcnn_probe_next_target_margin.py`, `ijcnn_multimodel_an.py`, `ijcnn_anstab_gate_pilot.py`
   migrados para `TsNormAn(margin=0.1)`, `TsAn()` e `detect_lags`, validados por smoke test).
+
+## Curadoria de datasets `(py)tspredit` + `tspredbench` — Etapas 1, 2 e 3 (2026-12-28)
+
+- **Etapa 1 (Limpeza & unificação):** removidos `SantaFe.A` e `SantaFe.D`; unificados
+  `EUNITE.Loads`, `EUNITE.Reg` e `EUNITE.Temp` em um único dataset diário multivariado
+  **`EUNITE`** (`761 × 6`: `load_max`, `load_mean`, `temperature`, `weekday`, `holiday`,
+  `split`) via `tspredbench/etl/eunite/01-extract_load-eunite.R`.
+- **Etapa 2 (Novos benchmarks mundiais):** incluídos no `tspredbench`, `tspredit` e
+  `pytspredit` com ETLs reprodutíveis: **`ETTh1`** (`17.420 × 8`, Informer/AAAI 2021),
+  **`Exchange`** (`7.588 × 8`, LSTNet/SIGIR 2018) e **`Tourism`** (30 mensais + 30
+  trimestrais + 30 anuais = 90 séries, Monash Archive).
+- **Etapa 3 (Suíte sintética canônica `examples_tsd`):** criada em
+  `tspredbench/etl/synthetic/01-extract_load-synthetic.R` (`120 × 6`: `x`, `sine`,
+  `noisy_spikes`, `trend_seasonal`, `multiplicative`, `regime_drift`), sincronizada R↔Python
+  e aplicada ao exemplo `10-adaptive-shift-normalization` (marcha `"D"` no regime
+  multiplicativo). Paridade de todos os 20 datasets travada em `datasets_ref.json` (≤1e-9).

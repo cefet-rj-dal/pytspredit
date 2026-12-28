@@ -17,22 +17,19 @@ import numpy as np
 import pandas as pd
 import pytspredit as ts
 
-# canonical multivariate data from tsd: y = sine, x1 = y shifted one step,
-# x2 = 3-point moving average of y (as in the R examples).
-y = ts.datasets.tsd()["y"].to_numpy()
-x1 = np.concatenate([y[1:], y[-1:]])
-x2 = pd.Series(y).rolling(3).mean().to_numpy()
-m = np.isnan(x2); x2[m] = y[m]
-mv = ts.ts_data_mv(pd.DataFrame({"y": y, "x1": x1, "x2": x2}), y="y")
+# Unified daily EUNITE multivariate dataset: target = load_max,
+# auxiliaries = load_mean and temperature.
+df = ts.datasets.eunite()[["load_max", "load_mean", "temperature"]]
+mv = ts.ts_data_mv(df, y="load_max")
 samp = ts.ts_sample(mv, test_size=5)
 ```
 
 
 ```python
 orch = ts.TsRegswMv(
-    model_y=ts.ts_mv_spec(ts.TsKnn(ts.TsNormGminmax(), k=3), variables=["y", "x1", "x2"]),
-    models_x={"x1": ts.ts_mv_spec(ts.TsPeriodic(7)),
-              "x2": ts.ts_mv_spec(ts.TsPeriodic(7))},
+    model_y=ts.ts_mv_spec(ts.TsKnn(ts.TsNormGminmax(), k=3), variables=["load_max", "load_mean", "temperature"]),
+    models_x={"load_mean": ts.ts_mv_spec(ts.TsPeriodic(7)),
+              "temperature": ts.ts_mv_spec(ts.TsPeriodic(7))},
     window_size=5).fit(samp.train)
 orch.predict(steps_ahead=5).system
 ```
@@ -40,12 +37,12 @@ orch.predict(steps_ahead=5).system
 
 
 
-              y        x1        x2
-    0  0.534952  0.938000  0.643371
-    1  0.373751  0.994599  0.806022
-    2  0.373751  0.989358  0.918560
-    3  0.737854  0.922604  0.973986
-    4  0.965316  0.798487  0.968854
+         load_max   load_mean  temperature
+    0  754.666667  669.270833         -3.5
+    1  807.000000  744.979167         -1.9
+    2  805.000000  718.958333          0.5
+    3  794.666667  724.958333         -1.4
+    4  808.666667  742.729167         -2.1
 
 
 
@@ -54,7 +51,7 @@ Plot the multivariate forecast for the target variable:
 
 ```python
 pred = orch.predict(steps_ahead=5)
-ts.plot_ts_pred_mv(samp.train, samp.test, pred, variable="y")
+ts.plot_ts_pred_mv(samp.train, samp.test, pred, variable="load_max")
 ```
 
 

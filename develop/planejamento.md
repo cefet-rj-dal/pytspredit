@@ -14,7 +14,7 @@
 Todo o `tspredit` portado e alinhado R↔Python (incluindo `TsAn` / `ts_an`, `margin=0.1`,
 `envelope=True`, `an_envelope_*`, `detect_lags` e `TsLagmap("pacf_sig")` aderentes à Linha
 de Experimentos, e 100% da matriz de paridade coberta por guards R-free) — hoje em
-**pytspredit 2.1.727** / **tspredit 2.1.727** (Production/Stable, numeração Boeing), com
+**pytspredit 2.1.737** / **tspredit 2.1.737** (Production/Stable, numeração Boeing), com
 atualização institucional `CEFET/RJ → UFCIRJ` aplicada. Detalhe do caminho até aqui: `historico.md`.
 
 ---
@@ -27,8 +27,8 @@ Nenhuma pendência técnica aberta no núcleo `(py)tspredit` — o endurecimento
 ---
 
 ## Pendências externas (Eduardo faz)
-- **Publicação no PyPI** de `pytspredit 2.1.727` (após OK do Eduardo).
-- **Submissão ao CRAN** dos pacotes R prontos: `tspredit 2.1.727` e `daltoolbox 1.4.727`
+- **Publicação no PyPI** de `pytspredit 2.1.737` (após OK do Eduardo).
+- **Submissão ao CRAN** dos pacotes R prontos: `tspredit 2.1.737` e `daltoolbox 1.4.727`
   (0E/0W/0N). Os pacotes R o Eduardo publica.
 
 ## Concluído recentemente (downstream)

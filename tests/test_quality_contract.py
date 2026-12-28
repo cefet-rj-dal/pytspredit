@@ -155,7 +155,7 @@ def test_rendered_examples_clean_and_complete():
     nb_files = sorted((REPO_ROOT / "notebooks").rglob("*.md"))
     ex_root = REPO_ROOT / "examples"
     ex_files = sorted(p for p in ex_root.rglob("*.md") if p.name.casefold() != "readme.md")
-    assert len(nb_files) == 105
+    assert len(nb_files) == 104
     assert len(ex_files) == len(nb_files)
     assert list(ex_root.rglob("*.docx")) == []
 

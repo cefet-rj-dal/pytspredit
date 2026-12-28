@@ -23,19 +23,27 @@ def test_tsd_values_match_r_original():
 
 # --- Eidolon miniatures (0.6.0) -------------------------------------------------
 
-_DATAFRAME = ["cats", "eunite_loads", "eunite_reg", "eunite_temp", "nn3", "nn5",
-              "santafe_a", "santafe_d", "ipeadata_d", "ipeadata_m"]
+_DATAFRAME = ["cats", "etth1", "eunite", "exchange", "nn3", "nn5", "ipeadata_d", "ipeadata_m"]
 _SERIES_LIST = ["bioenergy", "climate", "emissions", "fertilizers", "gdp", "pesticides"]
 _DF_LIST = ["m1", "stocks"]
-_NESTED = ["m3", "m4"]
+_NESTED = ["m3", "m4", "tourism"]
 
 
 def test_catalog_and_list():
     cat = datasets.catalog()
-    assert "tsd" in cat and "NN5" in cat
-    assert len(datasets.list_datasets()) == 21  # 20 tspredbench + tsd
+    assert "tsd" in cat and "examples_tsd" in cat and "NN5" in cat
+    assert len(datasets.list_datasets()) == 21  # 19 tspredbench + tsd + examples_tsd
     assert datasets.dataset_url("tsd") is None
+    assert datasets.dataset_url("examples_tsd") is None
     assert datasets.dataset_url("NN5").startswith("https://raw.githubusercontent.com/")
+
+
+def test_examples_tsd_shape_and_columns():
+    d = datasets.examples_tsd()
+    assert d.shape == (120, 6)
+    assert list(d.columns) == [
+        "x", "sine", "noisy_spikes", "trend_seasonal", "multiplicative", "regime_drift",
+    ]
 
 
 @pytest.mark.parametrize("name", _DATAFRAME)
@@ -71,11 +79,9 @@ def test_nested_list_miniatures(name):
 
 
 _PY_TO_R = {
-    "cats": "CATS", "eunite_loads": "EUNITE.Loads", "eunite_reg": "EUNITE.Reg",
-    "eunite_temp": "EUNITE.Temp", "nn3": "NN3", "nn5": "NN5",
-    "santafe_a": "SantaFe.A", "santafe_d": "SantaFe.D",
-    "ipeadata_d": "ipeadata.d", "ipeadata_m": "ipeadata.m",
+    "cats": "CATS", "etth1": "ETTh1", "eunite": "EUNITE", "exchange": "Exchange",
+    "nn3": "NN3", "nn5": "NN5", "ipeadata_d": "ipeadata.d", "ipeadata_m": "ipeadata.m",
     "bioenergy": "bioenergy", "climate": "climate", "emissions": "emissions",
     "fertilizers": "fertilizers", "gdp": "gdp", "pesticides": "pesticides",
-    "m1": "m1", "m3": "m3", "m4": "m4", "stocks": "stocks",
+    "m1": "m1", "m3": "m3", "m4": "m4", "stocks": "stocks", "tourism": "Tourism",
 }

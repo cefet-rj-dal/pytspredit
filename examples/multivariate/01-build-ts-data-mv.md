@@ -17,13 +17,10 @@ import numpy as np
 import pandas as pd
 import pytspredit as ts
 
-# canonical multivariate data from tsd: y = sine, x1 = y shifted one step,
-# x2 = 3-point moving average of y (as in the R examples).
-y = ts.datasets.tsd()["y"].to_numpy()
-x1 = np.concatenate([y[1:], y[-1:]])
-x2 = pd.Series(y).rolling(3).mean().to_numpy()
-m = np.isnan(x2); x2[m] = y[m]
-mv = ts.ts_data_mv(pd.DataFrame({"y": y, "x1": x1, "x2": x2}), y="y")
+# Unified daily EUNITE multivariate dataset: target = load_max,
+# auxiliaries = load_mean and temperature.
+df = ts.datasets.eunite()[["load_max", "load_mean", "temperature"]]
+mv = ts.ts_data_mv(df, y="load_max")
 samp = ts.ts_sample(mv, test_size=5)
 ```
 
@@ -33,7 +30,7 @@ ts.ts_head(mv, 3)
 print("target:", mv.mv_y, "| auxiliaries:", mv.mv_x)
 ```
 
-    target: y | auxiliaries: ['x1', 'x2']
+    target: load_max | auxiliaries: ['load_mean', 'temperature']
 
 
 > **What to observe.** The container carries its metadata through sampling (`ts_sample`).

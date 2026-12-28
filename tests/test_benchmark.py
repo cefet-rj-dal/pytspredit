@@ -10,7 +10,7 @@ warnings.filterwarnings("ignore")
 
 def _grid(**kw):
     return ts.TsPredBench(
-        datasets={"tsd": ts.datasets.tsd()["y"], "santafe_a": ts.datasets.santafe_a()["V1"]},
+        datasets={"tsd": ts.datasets.tsd()["y"], "eunite": ts.datasets.eunite()["load_max"]},
         models={
             "persist": lambda: ts.TsPersist(),
             "knn": lambda: ts.TsKnn(ts.TsNormGminmax(), input_size=5),
@@ -24,7 +24,7 @@ def test_run_shape_and_columns():
     res = _grid().run()
     assert list(res.columns) == ["dataset", "model", "mse", "smape", "r2"]
     assert len(res) == 2 * 3  # datasets x models
-    assert set(res["dataset"]) == {"tsd", "santafe_a"}
+    assert set(res["dataset"]) == {"tsd", "eunite"}
     assert set(res["model"]) == {"persist", "knn", "darima"}
 
 

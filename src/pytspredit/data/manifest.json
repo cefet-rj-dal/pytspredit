@@ -43,92 +43,60 @@
     "full_file": "emissions.json.gz",
     "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/emissions.json.gz"
   },
-  "EUNITE.Loads": {
-    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/EUNITE.Loads.RData",
+  "ETTh1": {
+    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/ETTh1.RData",
     "kind": "dataframe",
-    "file": "EUNITE.Loads.csv",
+    "file": "ETTh1.csv",
     "nrow": 30,
-    "ncol": 49,
+    "ncol": 8,
     "columns": [
-      "X00.30",
-      "X01.00",
-      "X01.30",
-      "X02.00",
-      "X02.30",
-      "X03.00",
-      "X03.30",
-      "X04.00",
-      "X04.30",
-      "X05.00",
-      "X05.30",
-      "X06.00",
-      "X06.30",
-      "X07.00",
-      "X07.30",
-      "X08.00",
-      "X08.30",
-      "X09.00",
-      "X09.30",
-      "X10.00",
-      "X10.30",
-      "X11.00",
-      "X11.30",
-      "X12.00",
-      "X12.30",
-      "X13.00",
-      "X13.30",
-      "X14.00",
-      "X14.30",
-      "X15.00",
-      "X15.30",
-      "X16.00",
-      "X16.30",
-      "X17.00",
-      "X17.30",
-      "X18.00",
-      "X18.30",
-      "X19.00",
-      "X19.30",
-      "X20.00",
-      "X20.30",
-      "X21.00",
-      "X21.30",
-      "X22.00",
-      "X22.30",
-      "X23.00",
-      "X23.30",
-      "X24.00",
-      "split"
+      "date",
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
     ],
-    "full_file": "EUNITE.Loads.csv.gz",
-    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/EUNITE.Loads.csv.gz"
+    "full_file": "ETTh1.csv.gz",
+    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/ETTh1.csv.gz"
   },
-  "EUNITE.Reg": {
-    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/EUNITE.Reg.RData",
+  "EUNITE": {
+    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/EUNITE.RData",
     "kind": "dataframe",
-    "file": "EUNITE.Reg.csv",
+    "file": "EUNITE.csv",
     "nrow": 30,
-    "ncol": 3,
+    "ncol": 6,
     "columns": [
-      "Holiday",
-      "Weekday",
+      "load_max",
+      "load_mean",
+      "temperature",
+      "weekday",
+      "holiday",
       "split"
     ],
-    "full_file": "EUNITE.Reg.csv.gz",
-    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/EUNITE.Reg.csv.gz"
+    "full_file": "EUNITE.csv.gz",
+    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/EUNITE.csv.gz"
   },
-  "EUNITE.Temp": {
-    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/EUNITE.Temp.RData",
+  "Exchange": {
+    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/Exchange.RData",
     "kind": "dataframe",
-    "file": "EUNITE.Temp.csv",
+    "file": "Exchange.csv",
     "nrow": 30,
-    "ncol": 2,
+    "ncol": 8,
     "columns": [
-      "Temperature",
-      "split"
+      "AUD",
+      "GBP",
+      "CAD",
+      "CHF",
+      "CNY",
+      "JPY",
+      "NZD",
+      "SGD"
     ],
-    "full_file": "EUNITE.Temp.csv.gz",
-    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/EUNITE.Temp.csv.gz"
+    "full_file": "Exchange.csv.gz",
+    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/Exchange.csv.gz"
   },
   "fertilizers": {
     "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/fertilizers.RData",
@@ -520,32 +488,6 @@
     "full_file": "pesticides.json.gz",
     "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/pesticides.json.gz"
   },
-  "SantaFe.A": {
-    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/SantaFe.A.RData",
-    "kind": "dataframe",
-    "file": "SantaFe.A.csv",
-    "nrow": 30,
-    "ncol": 2,
-    "columns": [
-      "V1",
-      "split"
-    ],
-    "full_file": "SantaFe.A.csv.gz",
-    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/SantaFe.A.csv.gz"
-  },
-  "SantaFe.D": {
-    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/SantaFe.D.RData",
-    "kind": "dataframe",
-    "file": "SantaFe.D.csv",
-    "nrow": 30,
-    "ncol": 2,
-    "columns": [
-      "V1",
-      "split"
-    ],
-    "full_file": "SantaFe.D.csv.gz",
-    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/SantaFe.D.csv.gz"
-  },
   "stocks": {
     "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/stocks.RData",
     "kind": "df_list",
@@ -560,6 +502,48 @@
     "full_file": "stocks.json.gz",
     "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/stocks.json.gz"
   },
+  "Tourism": {
+    "url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/tspredit/Tourism.RData",
+    "kind": "nested_list",
+    "file": "Tourism.json",
+    "keys": "monthly",
+    "subkeys": {
+      "monthly": [
+        "T1",
+        "T14",
+        "T26",
+        "T39",
+        "T51",
+        "T64",
+        "T77",
+        "T89",
+        "T102",
+        "T114",
+        "T127",
+        "T139",
+        "T152",
+        "T165",
+        "T177",
+        "T190",
+        "T202",
+        "T215",
+        "T228",
+        "T240",
+        "T253",
+        "T265",
+        "T278",
+        "T290",
+        "T303",
+        "T316",
+        "T328",
+        "T341",
+        "T353",
+        "T366"
+      ]
+    },
+    "full_file": "Tourism.json.gz",
+    "full_url": "https://raw.githubusercontent.com/cefet-rj-dal/tspredbench/refs/heads/main/data/python_full/Tourism.json.gz"
+  },
   "tsd": {
     "url": null,
     "full_url": null,
@@ -570,6 +554,22 @@
     "columns": [
       "x",
       "y"
+    ]
+  },
+  "examples_tsd": {
+    "url": null,
+    "full_url": null,
+    "kind": "dataframe",
+    "file": "examples_tsd.csv",
+    "nrow": 120,
+    "ncol": 6,
+    "columns": [
+      "x",
+      "sine",
+      "noisy_spikes",
+      "trend_seasonal",
+      "multiplicative",
+      "regime_drift"
     ]
   }
 }

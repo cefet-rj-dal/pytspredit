@@ -26,11 +26,7 @@ warnings.filterwarnings("ignore")
 import numpy as np
 import pytspredit as ts
 
-_rng = np.random.default_rng(0)
-_base = ts.datasets.tsd()["y"].to_numpy()
-y = _base + _rng.normal(0, _base.std(ddof=1) / 10, len(_base))  # add noise
-_spike = _rng.normal(0, _base.std(ddof=1))
-y[[9, 19, 29]] += _spike                                        # inject a few spikes
+y = ts.datasets.examples_tsd()["noisy_spikes"].to_numpy()
 ```
 
 Visualize the raw series:

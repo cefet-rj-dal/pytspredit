@@ -86,7 +86,7 @@ from .tsdata import (
 )
 from .tune import TsIntegtune, TsTune
 
-__version__ = "2.1.727"
+__version__ = "2.1.737"
 
 __all__ = [
     "TsAbstractAn",

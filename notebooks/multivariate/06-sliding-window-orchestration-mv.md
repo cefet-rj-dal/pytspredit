@@ -28,21 +28,18 @@ import numpy as np
 import pandas as pd
 import pytspredit as ts
 
-# canonical multivariate data from tsd: y = sine, x1 = y shifted one step,
-# x2 = 3-point moving average of y (as in the R examples).
-y = ts.datasets.tsd()["y"].to_numpy()
-x1 = np.concatenate([y[1:], y[-1:]])
-x2 = pd.Series(y).rolling(3).mean().to_numpy()
-m = np.isnan(x2); x2[m] = y[m]
-mv = ts.ts_data_mv(pd.DataFrame({"y": y, "x1": x1, "x2": x2}), y="y")
+# Unified daily EUNITE multivariate dataset: target = load_max,
+# auxiliaries = load_mean and temperature.
+df = ts.datasets.eunite()[["load_max", "load_mean", "temperature"]]
+mv = ts.ts_data_mv(df, y="load_max")
 samp = ts.ts_sample(mv, test_size=5)
 ```
 
 ```python
 orch = ts.TsRegswMv(
-    model_y=ts.ts_mv_spec(ts.TsKnn(ts.TsNormGminmax(), k=3), variables=["y", "x1", "x2"]),
-    models_x={"x1": ts.ts_mv_spec(ts.TsPeriodic(7)),
-              "x2": ts.ts_mv_spec(ts.TsPeriodic(7))},
+    model_y=ts.ts_mv_spec(ts.TsKnn(ts.TsNormGminmax(), k=3), variables=["load_max", "load_mean", "temperature"]),
+    models_x={"load_mean": ts.ts_mv_spec(ts.TsPeriodic(7)),
+              "temperature": ts.ts_mv_spec(ts.TsPeriodic(7))},
     window_size=5).fit(samp.train)
 orch.predict(steps_ahead=5).system
 ```
@@ -51,7 +48,7 @@ Plot the multivariate forecast for the target variable:
 
 ```python
 pred = orch.predict(steps_ahead=5)
-ts.plot_ts_pred_mv(samp.train, samp.test, pred, variable="y")
+ts.plot_ts_pred_mv(samp.train, samp.test, pred, variable="load_max")
 ```
 
 > **What to observe.** `ts_mv_spec` wires each variable to its own model; `predict().system` holds the full multivariate forecast.

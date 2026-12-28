@@ -15,11 +15,7 @@ warnings.filterwarnings("ignore")
 import numpy as np
 import pytspredit as ts
 
-_rng = np.random.default_rng(0)
-_base = ts.datasets.tsd()["y"].to_numpy()
-y = _base + _rng.normal(0, _base.std(ddof=1) / 10, len(_base))  # add noise
-_spike = _rng.normal(0, _base.std(ddof=1))
-y[[9, 19, 29]] += _spike                                        # inject a few spikes
+y = ts.datasets.examples_tsd()["noisy_spikes"].to_numpy()
 ```
 
 Visualize the raw series:
@@ -51,8 +47,8 @@ print('first values:', np.round(out[:6], 3))
 print('length:', len(out))
 ```
 
-    first values: [  nan   nan 0.368 0.577 0.732 0.885]
-    length: 41
+    first values: [  nan   nan 0.582 0.868 0.839 0.667]
+    length: 120
 
 
 Compare the original series with the filtered one:

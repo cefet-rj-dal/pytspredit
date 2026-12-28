@@ -48,9 +48,10 @@ __all__ = [
     "climate",
     "dataset_url",
     "emissions",
-    "eunite_loads",
-    "eunite_reg",
-    "eunite_temp",
+    "etth1",
+    "eunite",
+    "examples_tsd",
+    "exchange",
     "fertilizers",
     "gdp",
     "ipeadata_d",
@@ -63,9 +64,8 @@ __all__ = [
     "nn3",
     "nn5",
     "pesticides",
-    "santafe_a",
-    "santafe_d",
     "stocks",
+    "tourism",
     "tsd",
 ]
 
@@ -196,6 +196,19 @@ def tsd() -> pd.DataFrame:
     return _load("tsd")
 
 
+def examples_tsd() -> pd.DataFrame:
+    """Canonical 5-series synthetic didactic suite (120 rows x 6 columns).
+
+    Generated reproducibly by ``tspredbench/etl/synthetic/01-extract_load-synthetic.R``
+    with columns ``x``, ``sine``, ``noisy_spikes``, ``trend_seasonal``,
+    ``multiplicative``, and ``regime_drift``. Embedded (no remote URL).
+
+    Porting:
+        Mirrors ``data.R`` (``examples_tsd``). Fidelity: exact.
+    """
+    return _load("examples_tsd")
+
+
 def cats() -> pd.DataFrame:
     """CATS competition: artificial series with five missing blocks (miniature).
 
@@ -207,35 +220,65 @@ def cats() -> pd.DataFrame:
     return _load("CATS")
 
 
-def eunite_loads() -> pd.DataFrame:
-    """EUNITE competition: half-hourly electrical loads, wide format (miniature).
+def eunite() -> pd.DataFrame:
+    """EUNITE 2001 competition: unified daily multivariate electrical load dataset (miniature).
+
+    Combines daily maximum and mean electrical loads (``load_max``, ``load_mean``),
+    average daily temperature (``temperature``), calendar indicators (``weekday``,
+    ``holiday``), and the official competition partition (``split``: 1997-1998
+    train + January 1999 test).
 
     References:
         Chen, B.-J., Chang, M.-W., & Lin, C.-J. (2004). *Load forecasting using
         support vector machines: a study on EUNITE competition 2001*. IEEE
         Transactions on Power Systems, 19(4), 1821-1830.
     """
-    return _load("EUNITE.Loads")
+    return _load("EUNITE")
 
 
-def eunite_reg() -> pd.DataFrame:
-    """EUNITE competition: holiday/weekday regressors for load forecasting (miniature).
+def etth1() -> pd.DataFrame:
+    """ETTh1: hourly electricity transformer load and oil temperature (miniature).
 
-    References:
-        Chen, B.-J., Chang, M.-W., & Lin, C.-J. (2004). IEEE Transactions on Power
-        Systems, 19(4), 1821-1830.
-    """
-    return _load("EUNITE.Reg")
-
-
-def eunite_temp() -> pd.DataFrame:
-    """EUNITE competition: average daily temperatures (miniature).
+    Multivariate benchmark with columns ``date, HUFL, HULL, MUFL, MULL, LUFL,
+    LULL, OT`` (oil temperature target).
 
     References:
-        Chen, B.-J., Chang, M.-W., & Lin, C.-J. (2004). IEEE Transactions on Power
-        Systems, 19(4), 1821-1830.
+        Zhou, H., Zhang, S., Peng, J., Zhang, S., Li, J., Xiong, H., & Zhang, W.
+        (2021). *Informer: Beyond Efficient Transformer for Long Sequence
+        Time-Series Forecasting*. AAAI, 35(12), 11106-11115.
+        doi:10.1609/aaai.v35i12.17325
     """
-    return _load("EUNITE.Temp")
+    return _load("ETTh1")
+
+
+def exchange() -> pd.DataFrame:
+    """Exchange Rate: daily foreign exchange rates for 8 currencies vs USD (miniature).
+
+    Columns: ``AUD, GBP, CAD, CHF, CNY, JPY, NZD, SGD``.
+
+    References:
+        Lai, G., Chang, W.-C., Yang, Y., & Liu, H. (2018). *Modeling Long- and
+        Short-Term Temporal Patterns with Deep Neural Networks*. SIGIR, 95-104.
+        doi:10.1145/3209978.3210006
+    """
+    return _load("Exchange")
+
+
+def tourism() -> dict:
+    """Tourism competition (stratified 30/30/30 sample): ``{frequency: {name: Series}}``.
+
+    Includes 30 monthly, 30 quarterly, and 30 yearly series in the full artifact
+    (the embedded miniature ships the first frequency).
+
+    References:
+        Athanasopoulos, G., Hyndman, R. J., Song, H., & Wu, D. C. (2011). *The
+        tourism forecasting competition*. International Journal of Forecasting,
+        27(3), 822-844. doi:10.1016/j.ijforecast.2010.04.009
+        Godahewa, R., Bergmeir, C., Webb, G. I., Hyndman, R. J., &
+        Montero-Manso, P. (2021). *Monash Time Series Forecasting Archive*.
+        NeurIPS Datasets and Benchmarks.
+    """
+    return _load("Tourism")
 
 
 def nn3() -> pd.DataFrame:
@@ -257,26 +300,6 @@ def nn5() -> pd.DataFrame:
         Competition*. IEEE WCCI 2008, Hong Kong.
     """
     return _load("NN5")
-
-
-def santafe_a() -> pd.DataFrame:
-    """Santa Fe competition series A: chaotic far-infrared laser (miniature).
-
-    References:
-        Weigend, A. S. (1993). *Time Series Prediction: Forecasting the Future and
-        Understanding the Past*. Westview Press.
-    """
-    return _load("SantaFe.A")
-
-
-def santafe_d() -> pd.DataFrame:
-    """Santa Fe competition series D: nonlinear non-stationary series (miniature).
-
-    References:
-        Weigend, A. S. (1993). *Time Series Prediction: Forecasting the Future and
-        Understanding the Past*. Westview Press.
-    """
-    return _load("SantaFe.D")
 
 
 def ipeadata_d() -> pd.DataFrame:
