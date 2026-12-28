@@ -154,6 +154,8 @@ class TsRegSW(TsReg):
         x = self.preprocess.transform(x)
         y = self.preprocess.transform(x, _vec(y))
         self.input_map.fit(x, y, input_size=self.input_size)
+        if self.input_size is None:
+            self.input_size = len(self.input_map.positions)
         x_model = self._as_matrix(x)
         self._do_fit(x_model, np.asarray(y, dtype=float))
         return self

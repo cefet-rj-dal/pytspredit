@@ -2,8 +2,8 @@
 
 Theory:
     AN-shift ("câmbio") treats the choice of adaptive operator as a discrete
-    gear selected once per series and horizon, instead of a continuous blend.
-    Three corner gears cover the regimes the adaptive family spans:
+    gear selected causally during :meth:`~TsAn.fit`, instead of a continuous
+    blend. Three corner gears cover the regimes the adaptive family spans:
 
     - ``"S"`` (subtract): recenter by the windowed mean, no scale division; the
       safe additive gear for short horizons and homoscedastic series.
@@ -14,140 +14,57 @@ Theory:
       to its multiplicative corner (``stab_pi=1``), i.e. a saturating divide
       that stays finite near zero; engaged only where division earns its keep.
 
-    The gear is chosen causally (:func:`choose_gear`) from the forecast horizon,
-    the admissibility of the series (:func:`an_admissible`), and the confidence
-    of the variance exponent (:func:`variance_exponent`): ``"D"`` only at short
-    horizon when the series is admissible and confidently multiplicative,
-    otherwise ``"S"`` at short horizon and ``"L"`` at long horizon. The knob
-    values that bound the gears are the same ones the single ``stab`` operator
-    interpolates, so the gearbox is the discrete counterpart of that continuous
-    knee.
+    During ``fit(data)``, the causal 1-D training series is reconstructed from
+    the sliding-window matrix ``data`` and the gear is chosen causally
+    (:func:`choose_gear`) from ``horizon``, the admissibility of the series
+    (:func:`an_admissible`), and the confidence of the variance exponent
+    (:func:`variance_exponent`): ``"D"`` only at short horizon when the series
+    is admissible and confidently multiplicative, otherwise ``"S"`` at short
+    horizon and ``"L"`` at long horizon.
 
-    The horizon->gear rule is EXPLORATORY: it was informed by a 55-series
-    cohort and its boundaries (``divide_max_horizon``, ``confidence``) are
-    parameters so a confirmatory out-of-sample run can freeze or revise it.
-
-    Each gear is calibrated with the successor-margin min-max
-    (:class:`TsNormAnMargin`) so known training successors land inside
-    ``[margin, 1 - margin]``, and forecasts are clamped to the causal horizon
-    envelope (:func:`~pytspredit.an_envelope.an_envelope_bounds`) after
-    inversion. Both are applied in the original units at each origin.
+    Each gear inherits the shared adaptive-normalization contract from
+    :class:`~pytspredit.norm.TsAbstractAn`: successor-margin min-max
+    (``margin=0.1`` by default, using the causal one-step successors inside
+    ``data``) and the causal one-step output envelope (``envelope=True`` by
+    default, clamping inverted forecasts at each iterative feedback step).
 
 References:
     - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
       (2010). Adaptive Normalization: A novel data normalization approach for
       non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
+    - Taylor LR (1961). Aggregation, variance and the mean. Nature, 189,
+      732-735. doi:10.1038/189732a0
+    - Efron B, Tibshirani RJ (1993). An Introduction to the Bootstrap.
+      Chapman & Hall/CRC.
 
 Porting:
-    No R counterpart yet. Fidelity: adapted from the causal AN-shift gearbox
-    evaluated in the IJCNN adaptive-normalization study; Python-led.
+    Mirrors ``ts_an.R``. Fidelity: exact for deterministic gears and helpers;
+    bootstrap standard error in :func:`variance_exponent` is stochastic
+    (agreeing regime).
 """
 
 from __future__ import annotations
 
 import numpy as np
-from statsmodels.tsa.stattools import pacf
 
 from .an_envelope import an_envelope_bounds, apply_an_envelope
-from .norm import TsAbstractAn, TsNormAn, _values
+from .norm import TsAbstractAn, TsNormAn, _reconstruct_series, _values
 
 __all__ = [
     "TsAn",
-    "TsNormAnMargin",
     "an_admissible",
     "choose_gear",
-    "detect_lags",
     "variance_exponent",
 ]
 
 
-def detect_lags(series, max_lag: int) -> tuple[int, ...]:
-    """Significant causal PACF lags of ``series``, up to ``max_lag`` (the window).
-
-    Returns the lags whose partial autocorrelation (Yule-Walker ``"ywm"``)
-    exceeds the ``1.96 / sqrt(n)`` significance band, searched only as far as
-    the window ``max_lag`` allows and as the sample permits
-    (``len(series) // 2 - 1``, a statsmodels requirement). Falls back to
-    ``(1,)`` when none is significant or the PACF cannot be computed. This is
-    the automatic lag detection used in the IJCNN runs; the search ceiling is
-    the window size, not a fixed number.
-    """
-    values = np.asarray(series, dtype=float)
-    if max_lag < 1:
-        raise ValueError("max_lag (the window size) must be positive")
-    limit = min(max_lag, len(values) // 2 - 1)
-    if limit < 1:
-        return (1,)
-    threshold = 1.96 / np.sqrt(len(values))
-    try:
-        scores = pacf(values, nlags=limit, method="ywm")[1:]
-        lags = np.flatnonzero(np.isfinite(scores) & (np.abs(scores) > threshold)) + 1
-    except Exception:  # noqa: BLE001 - PACF has a documented lag-one fallback
-        lags = np.array([], dtype=int)
-    return tuple(int(v) for v in lags) if len(lags) else (1,)
-
-
-class TsNormAnMargin(TsNormAn):
-    """Adaptive normalization whose global min-max also covers known successors.
-
-    Extends :class:`~pytspredit.norm.TsNormAn` by folding the transformed
-    training successors (the aligned next targets ``known_next``) into the
-    global min-max learned at fit time, then padding the range so inputs and
-    successors occupy ``[margin, 1 - margin]``. This keeps the supervised target
-    inside the trained range, which matters for bounded-output learners.
-
-    ``known_next`` must be aligned one-to-one with the training windows passed
-    to :meth:`fit` (same length, in order), e.g. the ``y`` of a direct
-    ``(X, y)`` forecasting split.
-
-    Parameters:
-        known_next: Known training successors aligned with the fit windows.
-        margin (float): Fraction reserved on each side of the range
-            (default ``0.1`` -> successors map into ``[0.1, 0.9]``).
-        **kwargs: Forwarded to :class:`~pytspredit.norm.TsNormAn`.
-
-    References:
-        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
-          (2010). Adaptive Normalization: A novel data normalization approach for
-          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
-
-    Porting:
-        No R counterpart yet. Fidelity: adapted (Python-led).
-    """
-
-    def __init__(self, known_next, margin: float = 0.1, **kwargs) -> None:
-        super().__init__(**kwargs)
-        self.known_next = np.asarray(known_next, dtype=float)
-        self.margin = margin
-
-    def fit(self, data, **kwargs) -> TsNormAnMargin:
-        super().fit(data, **kwargs)
-        values = _values(data)
-        if self.known_next.shape[0] != values.shape[0]:
-            raise ValueError(
-                "known_next must be aligned one-to-one with the fit windows "
-                f"({self.known_next.shape[0]} successors vs {values.shape[0]} windows)."
-            )
-        center, scale = self._reference(values)
-        successor = self._forward(self.known_next, center, scale)
-        if not np.isfinite(successor).all():
-            raise ValueError("Non-finite transformed successor")
-        raw_min = min(self.gmin, float(successor.min()))
-        raw_max = max(self.gmax, float(successor.max()))
-        width = raw_max - raw_min
-        if width < self.epsilon:
-            width = 1.0
-            raw_min -= 0.5
-            raw_max += 0.5
-        padding = self.margin * width / (1.0 - 2.0 * self.margin)
-        self.gmin = raw_min - padding
-        self.gmax = raw_max + padding
-        self.grange = self.gmax - self.gmin
-        return self
-
-
-def variance_exponent(series, m: int = 7, n_boot: int = 200, holdout: int = 0,
-                      random_state: int = 1) -> tuple[float, float]:
+def variance_exponent(
+    series,
+    m: int = 7,
+    n_boot: int = 200,
+    holdout: int = 0,
+    random_state: int = 1,
+) -> tuple[float, float]:
     """Causal variance exponent ``p`` and its bootstrap standard error.
 
     Estimates the slope of ``log(residual^2)`` on ``log(mean^2)`` over a rolling
@@ -157,6 +74,26 @@ def variance_exponent(series, m: int = 7, n_boot: int = 200, holdout: int = 0,
     tail first, so the estimate stays causal with respect to an evaluation
     window. Returns ``(p_hat, se)``; ``(0.0, 9.9)`` when the prefix is too short
     (fewer than 8 usable points), which makes the ``"D"`` gear unreachable.
+
+    Parameters:
+        series: One-dimensional numeric series.
+        m (int): Trailing window width (default ``7``).
+        n_boot (int): Number of bootstrap replicates for ``se`` (default ``200``).
+        holdout (int): Tail length trimmed before estimation (default ``0``).
+        random_state (int): Seed for bootstrap resampling (default ``1``).
+
+    Returns:
+        tuple[float, float]: ``(p_hat, se)``.
+
+    References:
+        - Taylor LR (1961). Aggregation, variance and the mean. Nature, 189,
+          732-735. doi:10.1038/189732a0
+        - Efron B, Tibshirani RJ (1993). An Introduction to the Bootstrap.
+          Chapman & Hall/CRC.
+
+    Porting:
+        Mirrors ``ts_an.R``. Fidelity: exact for ``p_hat``; ``se`` is
+        bootstrap-stochastic (agreeing regime).
     """
     s = np.asarray(series, dtype=float)
     prefix = s[:-holdout] if holdout and len(s) > holdout else s
@@ -190,6 +127,23 @@ def an_admissible(series, holdout: int = 0, rel_floor: float = 0.05) -> bool:
     least ``rel_floor`` times the median magnitude away from zero, so the
     divisive corner has no near-zero level to blow up on. ``holdout`` trims the
     tail first, keeping the test causal.
+
+    Parameters:
+        series: One-dimensional numeric series.
+        holdout (int): Tail length trimmed before testing (default ``0``).
+        rel_floor (float): Minimum ratio to median absolute level (default ``0.05``).
+
+    Returns:
+        bool: ``True`` if strictly positive and bounded away from zero.
+
+    References:
+        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
+          (2010). Adaptive Normalization: A novel data normalization approach for
+          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
+
+    Porting:
+        Mirrors ``ts_an.R``. Fidelity: exact for ``p_hat``; ``se`` is
+        bootstrap-stochastic (agreeing regime).
     """
     s = np.asarray(series, dtype=float)
     prefix = s[:-holdout] if holdout and len(s) > holdout else s
@@ -197,15 +151,41 @@ def an_admissible(series, holdout: int = 0, rel_floor: float = 0.05) -> bool:
     return bool((prefix > 0).all() and (np.abs(prefix) >= rel_floor * med).all())
 
 
-def choose_gear(horizon: int, pi_hat: float, se: float, admissible: bool,
-                confidence: float = 1.0, divide_max_horizon: int = 1) -> str:
+def choose_gear(
+    horizon: int,
+    pi_hat: float,
+    se: float,
+    admissible: bool,
+    confidence: float = 1.0,
+    divide_max_horizon: int = 1,
+) -> str:
     """Select the gear ``"S"``/``"L"``/``"D"`` causally (see module theory).
 
     Engages ``"D"`` only at or below ``divide_max_horizon`` when the series is
     admissible and confidently multiplicative (``pi_hat - se > confidence``);
-    otherwise ``"S"`` at short horizon and ``"L"`` beyond it. The defaults
-    reproduce the exploratory rule tested on the 55-series cohort
-    (short horizon = 1; confidence threshold on the variance exponent = 1).
+    otherwise ``"S"`` at short horizon and ``"L"`` beyond it.
+
+    Parameters:
+        horizon (int): Forecast horizon regime in steps.
+        pi_hat (float): Estimated variance exponent.
+        se (float): Bootstrap standard error of ``pi_hat``.
+        admissible (bool): Whether the series admits divisive normalization.
+        confidence (float): Lower-bound threshold on ``pi_hat - se`` for ``"D"``
+            (default ``1.0``).
+        divide_max_horizon (int): Largest horizon that may engage ``"D"``
+            (default ``1``).
+
+    Returns:
+        str: Selected gear (``"S"``, ``"L"``, or ``"D"``).
+
+    References:
+        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
+          (2010). Adaptive Normalization: A novel data normalization approach for
+          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
+
+    Porting:
+        Mirrors ``ts_an.R``. Fidelity: exact for ``p_hat``; ``se`` is
+        bootstrap-stochastic (agreeing regime).
     """
     if horizon <= divide_max_horizon:
         if admissible and (pi_hat - se) > confidence:
@@ -228,121 +208,137 @@ def _gear_kwargs(gear: str, m: int) -> dict:
 
 
 class TsAn(TsAbstractAn):
-    """Adaptive normalization: the horizon-aware gearbox (see module theory).
+    """Adaptive normalization: the causal, horizon-aware gearbox.
 
-    This is the adaptive normalization to reach for in a forecasting pipeline.
-
-    Selects one gear for the given ``horizon`` and exposes the standard
-    ``fit``/``transform``/``inverse_transform`` API by delegating to the gear's
-    normalizer, so it drops into a forecasting pipeline wherever a
-    :class:`~pytspredit.norm.TsNormAn` fits. Clamp the inverted forecast with
-    :meth:`clamp` to keep it inside the causal horizon envelope.
-
-    The gear is resolved at construction. Supply it directly via ``gear``, or
-    let it be chosen from ``series`` (the causal training prefix, from which the
-    variance exponent and admissibility are estimated), or from precomputed
-    ``pi_hat``/``se``/``admissible``.
+    Experiment-line entry point for adaptive normalization. Receives only
+    hyperparameters at construction and learns the gear, global min-max range
+    with successor margin (``margin=0.1``), and causal one-step output envelope
+    (``envelope=True``) inside :meth:`fit`, directly from the sliding-window
+    matrix ``data``. Drops seamlessly into :class:`~pytspredit.TsRegSW` and
+    :class:`~pytspredit.TsIntegtune`.
 
     Parameters:
-        horizon (int): Forecast horizon in steps.
-        series: Causal training prefix used to estimate the gear diagnostics
-            when ``gear`` and the precomputed diagnostics are not given.
-        known_next: Training successors aligned with the fit windows; when
-            given, the gear uses the successor-margin calibration
-            (:class:`TsNormAnMargin`), otherwise a plain
-            :class:`~pytspredit.norm.TsNormAn`.
-        m (int): Window width -- the gear's trailing window, the
-            variance-exponent estimator's window, and the ceiling for automatic
-            lag detection (default ``7``).
-        automatic_lag_detection (bool): When ``True`` (default) and ``series``
-            is given, detect the significant causal PACF lags up to the window
-            ``m`` (:func:`detect_lags`) and store them in :attr:`lags`; when
-            ``False``, leave :attr:`lags` unset and use ``m`` as given.
-        margin (float): Successor margin (default ``0.1``).
-        gear (str | None): Force ``"S"``/``"L"``/``"D"`` and skip selection.
-        pi_hat, se (float | None): Precomputed variance exponent and its SE.
-        admissible (bool | None): Precomputed admissibility.
+        horizon (int): Target forecast horizon regime in steps (default ``1``).
+            Controls whether the gearbox targets short-horizon (``"S"``/``"D"``)
+            or long-horizon (``"L"``) dynamics while preserving the one-step
+            sliding-window feedback contract.
+        m (int): Trailing window width for the gear and the variance-exponent
+            estimator (default ``7``).
+        margin (float): Successor margin fraction in ``[0, 0.5)``
+            (default ``0.1`` -> ``[0.1, 0.9]``).
+        envelope (bool): When ``True`` (default), clamp inverted forecasts
+            (``x``-path of :meth:`inverse_transform`) onto the causal one-step
+            historical change envelope learned at ``fit`` time.
+        gear (str | None): Force ``"S"``/``"L"``/``"D"`` and skip automatic
+            selection during ``fit`` (default ``None``).
         confidence (float): Variance-exponent threshold for ``"D"``
             (default ``1.0``).
         divide_max_horizon (int): Largest horizon that may engage ``"D"``
             (default ``1``).
-        holdout (int): Tail length trimmed before estimating the diagnostics
-            from ``series`` (default ``0``).
         outliers: Outlier mitigator for the gear (default ``None``).
         epsilon (float): Numerical floor (default ``1e-8``).
-        random_state (int): Seed for the variance-exponent bootstrap.
+        random_state (int): Seed for the variance-exponent bootstrap
+            (default ``1``).
 
     Attributes:
-        gear (str): The resolved gear.
-        lags (tuple[int, ...] | None): Detected significant lags when automatic
-            lag detection ran, else ``None``.
-        pi_hat, se (float | None): The diagnostics used (if estimated/given).
-        admissible (bool | None): The admissibility used (if estimated/given).
+        gear (str | None): The resolved gear after :meth:`fit` (or forced gear).
+        pi_hat (float | None): Estimated variance exponent (when auto-selected).
+        se (float | None): Bootstrap standard error of ``pi_hat``.
+        admissible (bool | None): Divisive admissibility (when auto-selected).
+        prep (TsNormAn | None): Fitted underlying operator instance.
 
     References:
         - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
           (2010). Adaptive Normalization: A novel data normalization approach for
           non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
+        - Taylor LR (1961). Aggregation, variance and the mean. Nature, 189,
+          732-735. doi:10.1038/189732a0
+        - Efron B, Tibshirani RJ (1993). An Introduction to the Bootstrap.
+          Chapman & Hall/CRC.
 
     Porting:
-        No R counterpart yet. Fidelity: adapted (Python-led, exploratory rule).
+        Mirrors ``ts_an.R``. Fidelity: exact for ``p_hat``; ``se`` is
+        bootstrap-stochastic (agreeing regime).
     """
 
-    def __init__(self, horizon: int, series=None, known_next=None, m: int = 7,
-                 automatic_lag_detection: bool = True, margin: float = 0.1,
-                 gear: str | None = None,
-                 pi_hat: float | None = None, se: float | None = None,
-                 admissible: bool | None = None, confidence: float = 1.0,
-                 divide_max_horizon: int = 1, holdout: int = 0,
-                 outliers=None, epsilon: float = 1e-8,
-                 random_state: int = 1) -> None:
-        super().__init__()
+    def __init__(
+        self,
+        horizon: int = 1,
+        m: int = 7,
+        margin: float = 0.1,
+        envelope: bool = True,
+        gear: str | None = None,
+        confidence: float = 1.0,
+        divide_max_horizon: int = 1,
+        outliers=None,
+        epsilon: float = 1e-8,
+        random_state: int = 1,
+    ) -> None:
+        if gear is not None and gear not in ("S", "L", "D"):
+            raise ValueError("gear must be 'S', 'L', or 'D'.")
+        super().__init__(margin=margin, envelope=envelope, epsilon=epsilon)
         self.horizon = int(horizon)
         self.m = int(m)
-        self.automatic_lag_detection = automatic_lag_detection
-        self.lags: tuple[int, ...] | None = None
-        if automatic_lag_detection and series is not None:
-            self.lags = detect_lags(series, max_lag=self.m)
-        if gear is None:
-            if pi_hat is None or se is None or admissible is None:
-                if series is None:
-                    raise ValueError(
-                        "Provide gear, or series, or pi_hat/se/admissible to select a gear."
-                    )
-                s = np.asarray(series, dtype=float)
-                if pi_hat is None or se is None:
-                    pi_hat, se = variance_exponent(
-                        s, m=self.m, holdout=holdout, random_state=random_state)
-                if admissible is None:
-                    admissible = an_admissible(s, holdout=holdout)
-            gear = choose_gear(self.horizon, pi_hat, se, admissible,
-                               confidence=confidence,
-                               divide_max_horizon=divide_max_horizon)
-        if gear not in ("S", "L", "D"):
-            raise ValueError("gear must be 'S', 'L', or 'D'.")
-        self.gear = gear
-        self.pi_hat = pi_hat
-        self.se = se
-        self.admissible = admissible
-        kwargs = _gear_kwargs(gear, self.m)
-        if known_next is None:
-            self.prep = TsNormAn(outliers=outliers, epsilon=epsilon, **kwargs)
-        else:
-            self.prep = TsNormAnMargin(known_next, margin=margin,
-                                       outliers=outliers, epsilon=epsilon, **kwargs)
+        self._fixed_gear = gear
+        self.gear: str | None = gear
+        self.confidence = float(confidence)
+        self.divide_max_horizon = int(divide_max_horizon)
+        self.outliers = outliers
+        self.random_state = int(random_state)
+        self.pi_hat: float | None = None
+        self.se: float | None = None
+        self.admissible: bool | None = None
+        self.prep: TsNormAn | None = None
 
-    # -- DalTransform API (delegated to the selected gear) -------------------
+    # -- DalTransform API -----------------------------------------------------
     def fit(self, data, **kwargs) -> TsAn:
+        values = _values(data)
+        if self._fixed_gear is None:
+            series = _reconstruct_series(values)
+            self.pi_hat, self.se = variance_exponent(
+                series, m=self.m, random_state=self.random_state
+            )
+            self.admissible = an_admissible(series)
+            self.gear = choose_gear(
+                self.horizon,
+                self.pi_hat,
+                self.se,
+                self.admissible,
+                confidence=self.confidence,
+                divide_max_horizon=self.divide_max_horizon,
+            )
+        else:
+            self.gear = self._fixed_gear
+            self.pi_hat = None
+            self.se = None
+            self.admissible = None
+
+        self.prep = TsNormAn(
+            outliers=self.outliers,
+            margin=self.margin,
+            envelope=self.envelope,
+            epsilon=self.epsilon,
+            **_gear_kwargs(self.gear, self.m),
+        )
         self.prep.fit(data, **kwargs)
+        self.gmin = self.prep.gmin
+        self.gmax = self.prep.gmax
+        self.grange = self.prep.grange
+        self.min_change_ = self.prep.min_change_
+        self.max_change_ = self.prep.max_change_
         return self
 
     def transform(self, data, x=None, **kwargs):
+        if self.prep is None:
+            raise RuntimeError("TsAn must be fitted before calling transform().")
         return self.prep.transform(data, x=x, **kwargs)
 
     def inverse_transform(self, data, x=None, **kwargs):
+        if self.prep is None:
+            raise RuntimeError("TsAn must be fitted before calling inverse_transform().")
         return self.prep.inverse_transform(data, x=x, **kwargs)
 
-    # -- causal horizon envelope ---------------------------------------------
+    # -- explicit causal horizon envelope helpers -----------------------------
     def envelope_bounds(self, history) -> tuple[float, float]:
         """``(lower, upper)`` causal bounds for this horizon (original units)."""
         return an_envelope_bounds(history, self.horizon)

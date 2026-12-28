@@ -26,12 +26,22 @@ import pandas as pd
 from pydaltoolbox import DalTransform, OutliersBoxplot
 
 __all__ = [
+    "TsAbstractAn",
     "TsNormAn",
     "TsNormDiff",
     "TsNormGminmax",
     "TsNormNone",
     "TsNormSwminmax",
 ]
+
+
+def _reconstruct_series(values: np.ndarray) -> np.ndarray:
+    """Reconstruct the causal 1-D series from consecutive sliding windows."""
+    if values.shape[0] == 0:
+        return np.array([], dtype=float)
+    if values.shape[0] == 1:
+        return values[0, :].copy()
+    return np.concatenate([values[0, :], values[1:, -1]])
 
 
 def _values(data) -> np.ndarray:
@@ -279,18 +289,142 @@ def _zero(row: np.ndarray) -> float:
 class TsAbstractAn(DalTransform, ABC):
     """Abstract base for the adaptive-normalization family.
 
-    An adaptive normalization learns a per-window reference (an adaptive level
-    and an optional local scale) and maps each window onto a common range,
-    exposing the daltoolbox ``fit`` / ``transform`` / ``inverse_transform``
-    contract. Concrete members are the operator container :class:`TsNormAn`
-    (and its successor-margin variant
-    :class:`~pytspredit.an.TsNormAnMargin`) and the horizon-aware gearbox
-    :class:`~pytspredit.an.TsAn`, which is the adaptive normalization to reach
-    for in a forecasting pipeline.
+    Centralizes the shared contract of adaptive normalizers:
+
+    - Stores and reads per-window adaptive references (``an_center``,
+      ``an_scale``, and the window origin ``an_origin``) on ``DataFrame.attrs``
+      (mirroring R's ``attr(data, ...)``), with instance-state fallback for
+      plain arrays.
+    - Optional successor-margin range calibration (``margin``): folds the
+      causal one-step training successors already present inside the sliding
+      windows into ``[gmin, gmax]`` and pads the range so known inputs and
+      one-step successors occupy ``[margin, 1 - margin]``.
+    - Optional causal one-step output envelope (``envelope``): learns the
+      observed historical one-step change bounds ``[min_change_, max_change_]``
+      at ``fit`` time and clamps inverted one-step forecasts onto
+      ``an_origin + [min_change_, max_change_]`` during ``inverse_transform``,
+      preventing post-inversion extrapolation bursts across iterative
+      multi-step feedback.
+
+    Concrete members are :class:`TsNormAn` (explicit adaptive operator) and
+    :class:`~pytspredit.an.TsAn` (horizon-aware gearbox selecting the operator
+    in ``fit``).
+
+    Parameters:
+        margin (float): Fraction reserved on each side of the normalized range
+            in ``[0, 0.5)`` (default ``0.1`` -> ``[0.1, 0.9]``). Set ``0.0`` to
+            disable successor-margin padding.
+        envelope (bool): When ``True`` (default), clamp inverted forecasts
+            (``x``-path of :meth:`inverse_transform`) onto the causal one-step
+            historical change envelope learned at ``fit`` time.
+        epsilon (float): Numerical floor preventing division by zero
+            (default ``1e-8``).
 
     Porting:
-        Interface only; no R counterpart.
+        Interface base for the adaptive-normalization family.
     """
+
+    def __init__(
+        self,
+        margin: float = 0.1,
+        envelope: bool = True,
+        epsilon: float = 1e-8,
+    ) -> None:
+        if not (0.0 <= margin < 0.5):
+            raise ValueError("margin must be in [0, 0.5).")
+        self.margin = float(margin)
+        self.envelope = bool(envelope)
+        self.epsilon = float(epsilon)
+        self.gmin: float | None = None
+        self.gmax: float | None = None
+        self.grange: float | None = None
+        self.min_change_: float | None = None
+        self.max_change_: float | None = None
+        self._center: np.ndarray | None = None
+        self._scale: np.ndarray | None = None
+        self._origin: np.ndarray | None = None
+
+    def _fit_envelope(self, values: np.ndarray) -> None:
+        """Learn causal one-step historical change bounds from training windows."""
+        if not self.envelope:
+            self.min_change_ = None
+            self.max_change_ = None
+            return
+        series = _reconstruct_series(values)
+        if series.size >= 2 and np.isfinite(series).all():
+            changes = np.diff(series)
+            self.min_change_ = float(np.min(changes))
+            self.max_change_ = float(np.max(changes))
+        else:
+            self.min_change_ = None
+            self.max_change_ = None
+
+    def _apply_margin(
+        self,
+        values: np.ndarray,
+        center: np.ndarray,
+        scale_value: np.ndarray,
+        forward_fn,
+    ) -> None:
+        """Expand global range with causal one-step successors and reserve margin."""
+        if self.margin <= 0.0:
+            return
+        raw_min = self.gmin
+        raw_max = self.gmax
+        if values.shape[0] > 1:
+            successors = values[1:, -1]
+            transformed_succ = forward_fn(successors, center[:-1], scale_value[:-1])
+            finite = transformed_succ[np.isfinite(transformed_succ)]
+            if finite.size:
+                raw_min = min(raw_min, float(finite.min()))
+                raw_max = max(raw_max, float(finite.max()))
+        width = raw_max - raw_min
+        if width < self.epsilon:
+            width = 1.0
+            raw_min -= 0.5
+            raw_max += 0.5
+        padding = self.margin * width / (1.0 - 2.0 * self.margin)
+        self.gmin = raw_min - padding
+        self.gmax = raw_max + padding
+        self.grange = self.gmax - self.gmin
+
+    def _store_attrs(
+        self,
+        frame: pd.DataFrame,
+        center: np.ndarray,
+        scale_value: np.ndarray,
+        origin: np.ndarray,
+    ) -> pd.DataFrame:
+        frame.attrs["an_center"] = center
+        frame.attrs["an_scale"] = scale_value
+        frame.attrs["an_origin"] = origin
+        self._center = center
+        self._scale = scale_value
+        self._origin = origin
+        return frame
+
+    def _read_attrs(self, data) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+        if isinstance(data, pd.DataFrame) and "an_center" in data.attrs:
+            return (
+                data.attrs["an_center"],
+                data.attrs["an_scale"],
+                data.attrs.get("an_origin"),
+            )
+        return self._center, self._scale, self._origin
+
+    def _apply_envelope_vec(
+        self, inverted: np.ndarray, origin: np.ndarray | None
+    ) -> np.ndarray:
+        if (
+            self.envelope
+            and self.min_change_ is not None
+            and self.max_change_ is not None
+            and origin is not None
+        ):
+            lower = origin + self.min_change_
+            upper = origin + self.max_change_
+            return np.clip(inverted, lower, upper)
+        return inverted
 
     @abstractmethod
     def fit(self, data, **kwargs):
@@ -308,15 +442,11 @@ class TsAbstractAn(DalTransform, ABC):
 class TsNormAn(TsAbstractAn):
     """Adaptive normalization operator container (``ts_norm_an``).
 
-    This is the low-level building block that applies a single adaptive
-    operator; in a forecasting pipeline prefer the gearbox
-    :class:`~pytspredit.an.TsAn`, which selects and configures one of these per
-    horizon.
-
     Normalizes each window relative to an adaptive reference level (mean, EMA,
     or last value) and an optional local scale, via one of four operators
     (``divide``, ``subtract``, ``softdivide``, ``stab``), followed by global
-    min-max.
+    min-max, optional successor-margin padding (``margin``), and optional
+    causal one-step output clamping (``envelope``).
 
     Parameters:
         outliers: Optional outlier mitigator applied after adaptive transform
@@ -339,6 +469,11 @@ class TsNormAn(TsAbstractAn):
             median local scale (default ``0.1``); guards the near-zero regime.
         stab_pi (float | None): Fixed variance exponent for ``"stab"`` in
             ``[0, 1]``; ``None`` estimates it causally (default ``None``).
+        margin (float): Fraction reserved on each side of the global range
+            after folding causal one-step training successors (default ``0.1``).
+            Pass ``0.0`` for unpadded ``[0, 1]`` scaling.
+        envelope (bool): When ``True`` (default), clamp inverted forecasts
+            (``x``-path) onto the causal one-step historical change envelope.
         epsilon (float): Numerical floor preventing division by zero (default ``1e-8``).
 
     References:
@@ -374,6 +509,8 @@ class TsNormAn(TsAbstractAn):
         lambda_: float = 1.0,
         kappa: float = 0.1,
         stab_pi: float | None = None,
+        margin: float = 0.1,
+        envelope: bool = True,
         epsilon: float = 1e-8,
     ) -> None:
         if average not in ("mean", "ema", "last"):
@@ -382,6 +519,7 @@ class TsNormAn(TsAbstractAn):
             raise ValueError("operation must be divide/subtract/softdivide/stab.")
         if scale not in ("sd", "mad", "diff_mad", "none"):
             raise ValueError("scale must be sd/mad/diff_mad/none.")
+        super().__init__(margin=margin, envelope=envelope, epsilon=epsilon)
         self.outliers = OutliersBoxplot() if outliers == "default" else outliers
         self.nw = nw
         self.average = average
@@ -390,15 +528,9 @@ class TsNormAn(TsAbstractAn):
         self.lambda_ = lambda_
         self.kappa = kappa
         self.stab_pi = stab_pi
-        self.epsilon = epsilon
         self.R0_: float | None = None
         self.pi_: float | None = None
         self.sfloor_: float | None = None
-        self.gmin: float | None = None
-        self.gmax: float | None = None
-        self.grange: float | None = None
-        self._center: np.ndarray | None = None
-        self._scale: np.ndarray | None = None
 
     # -- reference estimation -------------------------------------------------
     def _subset_recent(self, values: np.ndarray) -> np.ndarray:
@@ -506,22 +638,28 @@ class TsNormAn(TsAbstractAn):
         self.gmin = float(np.nanmin(transformed))
         self.gmax = float(np.nanmax(transformed))
         self.grange = 1.0 if abs(self.gmax - self.gmin) < self.epsilon else self.gmax - self.gmin
+        self._apply_margin(values, center, scale_value, self._forward)
+        self._fit_envelope(values)
         return self
 
     def transform(self, data, x=None, **kwargs):
         if x is not None:
-            x = self._forward(np.asarray(x, dtype=float), self._center, self._scale)
+            center, scale_value, _ = self._read_attrs(data)
+            x = self._forward(np.asarray(x, dtype=float), center, scale_value)
             return (x - self.gmin) / self.grange
         values = _values(data)
         center, scale_value = self._reference(values)
+        origin = values[:, -1].copy()
         transformed = self._forward(values, center, scale_value)
         transformed = (transformed - self.gmin) / self.grange
-        self._center, self._scale = center, scale_value
-        return _frame(transformed, data)
+        return self._store_attrs(_frame(transformed, data), center, scale_value, origin)
 
     def inverse_transform(self, data, x=None, **kwargs):
+        center, scale_value, origin = self._read_attrs(data)
         if x is not None:
             x = np.asarray(x, dtype=float) * self.grange + self.gmin
-            return self._inverse(x, self._center, self._scale)
+            inverted = self._inverse(x, center, scale_value)
+            return self._apply_envelope_vec(inverted, origin)
         values = _values(data) * self.grange + self.gmin
-        return _frame(self._inverse(values, self._center, self._scale), data)
+        frame = _frame(self._inverse(values, center, scale_value), data)
+        return self._store_attrs(frame, center, scale_value, origin)

@@ -8,7 +8,11 @@
 #   /c/R/R-4.5.0/bin/Rscript.exe develop/parity/normalization.R
 suppressWarnings(suppressMessages({
   library(daltoolbox)
-  library(tspredit)
+  if (requireNamespace("pkgload", quietly = TRUE) && dir.exists("../tspredit")) {
+    pkgload::load_all("../tspredit", quiet = TRUE)
+  } else {
+    library(tspredit)
+  }
   if (!requireNamespace("jsonlite", quietly = TRUE)) stop("jsonlite not installed")
   library(jsonlite)
 }))
@@ -24,6 +28,7 @@ builders <- list(
   swminmax           = function() ts_norm_swminmax(),
   diff               = function() ts_norm_diff(),
   an_default         = function() ts_norm_an(),
+  an_default_nomarg  = function() ts_norm_an(margin = 0, envelope = FALSE),
   an_subtract        = function() ts_norm_an(operation = "subtract"),
   an_ema_softdiv_mad = function() ts_norm_an(average = "ema", operation = "softdivide", scale = "mad"),
   an_stab_sd         = function() ts_norm_an(operation = "stab", scale = "sd"),

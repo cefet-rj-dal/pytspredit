@@ -62,10 +62,11 @@ def test_an_last_value_difference_scale_and_target_inverse():
     windows = np.array([np.arange(1.0, 11.0), np.zeros(10), np.arange(-5.0, 5.0)])
     targets = np.array([13.0, 0.0, 7.0])
     n = ts.TsNormAn(outliers=None, nw=7, average="last", scale="diff_mad",
-                    operation="softdivide", lambda_=0).fit(windows)
+                    operation="softdivide", lambda_=0, margin=0.0,
+                    envelope=False).fit(windows)
     transformed = n.transform(windows)
-    np.testing.assert_allclose(n._center, [10.0, 0.0, 4.0])
-    np.testing.assert_allclose(n._scale, [1.0, 1.0, 1.0])
+    np.testing.assert_allclose(transformed.attrs["an_center"], [10.0, 0.0, 4.0])
+    np.testing.assert_allclose(transformed.attrs["an_scale"], [1.0, 1.0, 1.0])
     np.testing.assert_allclose(np.asarray(n.inverse_transform(transformed)), windows)
     target_z = n.transform(transformed, targets)
     np.testing.assert_allclose(n.inverse_transform(transformed, target_z), targets)

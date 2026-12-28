@@ -5,40 +5,38 @@
 > e a matriz de paridade em `parity.md` (derivando de `../../pydaltoolbox/develop/parity.md`);
 > e a autoridade de documentação/auditoria em `parity.md` (§4).
 
-Última atualização: 2026-12-05
+Última atualização: 2026-12-28
 
 ---
 
 ## Onde estamos (resumo de 1 linha)
 
-Todo o `tspredit` portado; beta `0.13.0` concluído e **1.0.0 alcançado** — hoje em
-**pytspredit 2.1.707** (Production/Stable, numeração Boeing), com atualização institucional
-`CEFET/RJ → UFCIRJ` aplicada. Detalhe do caminho até aqui: `historico.md`.
+Todo o `tspredit` portado e alinhado R↔Python (incluindo `TsAn` / `ts_an`, `margin=0.1`,
+`envelope=True`, `an_envelope_*`, `detect_lags` e `TsLagmap("pacf_sig")` aderentes à Linha
+de Experimentos, e 100% da matriz de paridade coberta por guards R-free) — hoje em
+**pytspredit 2.1.727** / **tspredit 2.1.727** (Production/Stable, numeração Boeing), com
+atualização institucional `CEFET/RJ → UFCIRJ` aplicada. Detalhe do caminho até aqui: `historico.md`.
 
 ---
 
 ## O que falta
 
-### 1. ⬜ Endurecimento de paridade (`parity.md` §8)
-Re-evidenciar sob **seed/regime-concordante** os dois vereditos ainda *asseridos* e não
-*re-rodados*: **RNG do augmentation** (jitter/awareness/awaresmooth) e **RNG das folds do
-tuning** (`TsTune`/`TsIntegtune`). As linhas estocásticas dos regressores já citam seed/regime;
-é fechar essas duas.
+Nenhuma pendência técnica aberta no núcleo `(py)tspredit` — o endurecimento de paridade
+(augmentation e tuning) e os plots dos tutoriais `05/07/09/10` foram concluídos em `2.1.727`.
 
 ---
 
 ## Pendências externas (Eduardo faz)
-- **Submissão ao CRAN** dos pacotes R prontos: `tspredit 2.0.767` e `daltoolbox 1.4.727`
-  (0E/0W, NOTEs benignos). Os pacotes R o Eduardo publica.
+- **Publicação no PyPI** de `pytspredit 2.1.727` (após OK do Eduardo).
+- **Submissão ao CRAN** dos pacotes R prontos: `tspredit 2.1.727` e `daltoolbox 1.4.727`
+  (0E/0W/0N). Os pacotes R o Eduardo publica.
 
-## Diferido (combinado: depois do núcleo)
-- **Migrar `daltoolboxdp` e `reproduce`** para os plots de TS realocados (hoje donos em
-  `(py)tspredit`). A migração de responsabilidade foi feita **só no núcleo**
-  (daltoolbox/pydaltoolbox/tspredit/pytspredit); esses dois downstream ficaram para depois.
-
-## Em aberto (decidir com o Eduardo)
-- **Plots dos tutoriais 05/07/09/10** (notebooks de comparação/tuning) — hoje sem plot; os
-  equivalentes do R podem plotar. Adicionar se o Eduardo quiser paridade também aí.
+## Concluído recentemente (downstream)
+- **Migração dos plots de TS** verificada em `pydaltoolboxdp` e `reproduce` (já aderentes) e
+  concluída nos 7 notebooks restantes de `daltoolboxdp` (`library(tspredit)` adicionado).
+- **Scripts de `msc-aline/tspredit-an`** (`ijcnn_probe_next_target_margin.py`,
+  `ijcnn_multimodel_an.py`, `ijcnn_anstab_gate_pilot.py`) migrados para a API `2.1.727`
+  (`TsNormAn(margin=0.1)` / `TsAn()` / `detect_lags`).
 
 ---
 

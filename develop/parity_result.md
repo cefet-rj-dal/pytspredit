@@ -211,7 +211,8 @@ MLE/float path) · **backend** (benign-numeric: params match, solver differs) ·
 | Family / component (R → Py) | Invariant | Verdict | Evidence | Guard / generator |
 |---|---|---|---|---|
 | `ts_data`/`ts_projection`/`ts_sample`/`ts_reg`/`ts_regsw` → core | structure + metrics | **exact** | dims/columns/values identical; MSE/sMAPE/R² identical | (exercised across all guards) |
-| `ts_norm_*` → `TsNormNone/Gminmax/Swminmax/Diff/An` (8 configs, all `an` ops) | transformed window matrix | **exact** 🐞 | `max\|Δ\|` ≤1e-9 (≤1e-13 ad-hoc); round-trip holds; R `ts_norm_none` x-path bug fixed (§5.1) | `normalization.R` → `test_quality_normalization.py` |
+| `ts_norm_*` → `TsNormNone/Gminmax/Swminmax/Diff/An` (10 configs, all `an` ops incl. `stab`, `last`/`diff_mad`, `margin=0.1`, `envelope=True`) | transformed window matrix | **exact** 🐞 | `max\|Δ\|` ≤1e-9; round-trip holds; R `ts_norm_none` x-path bug fixed (§5.1) | `normalization.R` → `test_quality_normalization.py` |
+| `ts_an` / `an_admissible` / `choose_gear` / `variance_exponent` / `an_envelope_*` / `detect_lags` / `ts_lagmap("pacf_sig")` → `TsAn`, helpers, `TsLagmap("pacf_sig")` | transformed matrices, clamped forecasts, selected gear, bounds, lags | **exact / stochastic** | gears S/L/D + envelope clamping + `an_admissible` + `pi_hat` + `an_envelope_*` + `detect_lags`/`pacf_sig` ≤1e-9; `variance_exponent` `se` bootstrap agreeing-regime | `an.R` → `test_quality_an.py` |
 | `ts_lagmap` (12 strategies) → `TsLagmap` | selected lag **set** | **exact** | identical lags (compare lags, not positions: R 1-based, Py 0-based); MI/mRMR via `median_unbiased`=R quantile type 8; acf/pacf via statsmodels `adjusted=False`/`ywm` | `lagmap.R` → `test_quality_lagmap.py` |
 | `ts_knn` → `TsKnn` | 5-step vector | **exact** | 4.7e-9 | `regressors.R` → `test_quality_regressors.py` |
 | `ts_elm` → `TsElm` (native ELM) | 5-step vector | **exact** | 4.8e-9 (purelin, `nhid==n_lags` ⇒ OLS, RNG-invariant) | `regressors.R` → `test_quality_regressors.py` |
@@ -220,8 +221,8 @@ MLE/float path) · **backend** (benign-numeric: params match, solver differs) ·
 | `ts_rf`/`ts_mlp` → `TsRf`/`TsMlp` | 5-step vector | **stochastic** | corr-with-actual ≥0.8 (sMAPE unusable — sine crosses zero); backend RNG | `regressors.R` → `test_quality_regressors.py` |
 | `ts_deterministic` → `TsDeterministic`/`TsPeriodic`/`TsPersist` | 5-step vector | **exact** | rule-based native; ≤1e-9 | `modelzoo.R` → `test_quality_modelzoo.py` |
 | `ts_darima`/`ts_warma` → `TsDarima`/`TsWarma` | 5-step vector | **exact** | ≤1e-9 vs fixed R; `_RLinear`=R `lm` column-dropping, incl. degenerate rank-3 `tsd` (§5.1) | `modelzoo.R` → `test_quality_modelzoo.py` |
-| `ts_aug_flip/stretch/shrink/wormhole` → `TsAug*` | window matrix | **exact** | ≤5e-15; wormhole 0.0 | (ad-hoc 0.3.0; deterministic) |
-| `ts_aug_jitter/awareness/awaresmooth` → `TsAug*` | window matrix | **stochastic** | values differ; noise scale faithful (jitter sd=0.4395701 matches) | (ad-hoc 0.3.0) |
+| `ts_aug_flip/stretch/shrink/wormhole` → `TsAug*` | window matrix | **exact** | ≤1e-9 vs R | `augment.R` → `test_quality_augment.py` |
+| `ts_aug_jitter/awareness/awaresmooth` → `TsAug*` | window matrix | **stochastic** | exact shape + learned jitter `sd` ≤1e-9 + target preserved + finite | `augment.R` → `test_quality_augment.py` |
 | `ts_fil_none/ma/ema/winsor/recursive/fft/smooth/hp/gabor/lowess/kalman` → `TsFil*` | filtered series | **exact** | 11 at ≤1e-9 (hp manual solve; gabor manual kernel+conv; lowess `delta=0.01*(n-1)`,it=3; KF local-level diffuse init) | `filters.R` → `test_quality_filters.py` |
 | `ts_fil_ses` → `TsFilSes` | filtered series | **near-exact** | ~8e-5 | `filters.R` → `test_quality_filters.py` |
 | `ts_fil_qes/seas_adj/spline` → `TsFil*` | filtered series | **backend** | ~0.13 / ~1.2 / ~0.14 — params match, backend differs (HoltWinters / statsmodels STL / `make_smoothing_spline`) | `filters.R` → `test_quality_filters.py` |
@@ -231,7 +232,7 @@ MLE/float path) · **backend** (benign-numeric: params match, solver differs) ·
 | `ts_lm_mv` → `TsLmMv` (known future) | y 5-step vector | **exact** | 4.97e-9 (`_RLinear`=R `lm`) | `multivariate.R` → `test_quality_multivariate.py` |
 | `ts_regsw_mv` → `TsRegswMv` (KNN target + periodic aux) | y 5-step vector | **exact** | identical to 8 dp (orchestration) | `multivariate.R` → `test_quality_multivariate.py` |
 | `ts_arimax` → `TsArimax` | y 5-step vector | **backend** 🐞 | ~1.37e-1 (statsmodels vs `forecast::Arima`+xreg); R `xreg` predict bug fixed (§5.2) | `multivariate.R` → `test_quality_multivariate.py` |
-| `ts_tune`/`ts_integtune` → `TsTune`/`TsIntegtune` | selected hyper-params | **stochastic** | same selection class; fold-partition RNG ≠ R `sample_random` (purelin-ELM ⇒ all `nhid≥features` equivalent) | (ad-hoc 0.1.0/M4) |
+| `ts_tune`/`ts_integtune` → `TsTune`/`TsIntegtune` | selected hyper-params | **stochastic** | agreeing-regime grid on `TsKnn`: same selected `k` + matching forecast | `tuning.R` → `test_quality_tuning.py` |
 | `data/*.RData` (Eidolon minis) → `datasets.<name>()` (20 + `tsd`) | element-wise values + labels | **exact** | ≤1e-9, R-free; miniatures generated from the same shrunk object by the tspredbench ETL | `datasets.R` → `test_quality_datasets.py` |
 | `loadfulldata` → `datasets.loadfulldata()` | full table = `head(30)` ⇒ miniature | **exact by construction ✨** | 0 dep (urllib+pandas+gzip); CSV.gz ≈ `.RData`, beats parquet on size+deps | `test_loadfulldata.py` (`file://`, R-free) |
 | `TsArima(auto="cv")` — **ARIMA++** | sMAPE vs auto.arima on NN5 | **++** | ~14% better (0.1352 vs 0.1565, 4/4); horizon-matched CV (§5.3) | `autoarima_benchmark.py` (manual) |
@@ -277,11 +278,11 @@ tutorial plot the in-sample fit + windowed outputs). Full error scan of rendered
 - ~~Build the full R↔Python **parity matrix**.~~ **DONE (M5)** — §6, authoritative and keyed
   to each committed guard; the category view lives in `parity.md`.
 - ~~Record the M3 case studies.~~ **DONE (M5)** — §5.
-- Re-run every documented "benign" verdict as a seeded/agreeing-regime check so each one
-  is *evidenced*, not asserted (sibling §7, "approximate as a refuge"). Partially done: the
-  stochastic rows cite a seed or an agreeing regime; the few remaining ad-hoc rows
-  (augmentation RNG, tuning fold RNG) still assert rather than re-run under a seed — finish
-  at the 1.0.0 hardening pass.
+- ~~Re-run every documented "benign" verdict as a seeded/agreeing-regime check so each one
+  is *evidenced*, not asserted (sibling §7, "approximate as a refuge").~~ **DONE (2.1.727)** —
+  committed `develop/parity/augment.R` → `test_quality_augment.py` and
+  `develop/parity/tuning.R` → `test_quality_tuning.py`; every row of the parity matrix now
+  has a committed R generator and R-free pytest guard.
 
 ---
 
@@ -365,12 +366,14 @@ melhoria de método (sem contraparte no R). O Ciclo 2 fechou **sem nenhuma dep n
 | `ts_norm_gminmax.R` | `TsNormGminmax` | ✅ 0.1.0 |
 | `ts_norm_swminmax.R` | `TsNormSwminmax` | ✅ 0.1.0 |
 | `ts_norm_diff.R` | `TsNormDiff` | ✅ 0.1.0 |
-| `ts_norm_an.R` + `tsanutils.R` (utils) | `TsNormAn` | ✅ 0.1.0 |
+| `ts_norm_an.R` + `tsanutils.R` (utils) | `TsAbstractAn`, `TsNormAn` (`margin=0.1`, `envelope=True`) | ✅ 0.1.0 / 2.1.717 |
+| `ts_an.R` | `TsAn`, `an_admissible`, `choose_gear`, `variance_exponent` | ✅ 2.1.717 |
+| `ts_an_envelope.R` | `an_envelope_bounds`, `apply_an_envelope` | ✅ 2.1.717 |
 
 ### Seleção de lag
 | R | Python | Status |
 |---|---|---|
-| `ts_lagmap.R` + `tslagutils.R` (12 estratégias) | `TsLagmap` (12 estratégias) | ✅ 0.1.0 |
+| `ts_lagmap.R` + `tslagutils.R` (13 strategies incl. `pacf_sig` + `detect_lags`) | `TsLagmap` (13 strategies) + `detect_lags` | ✅ 0.1.0 / 2.1.717 |
 
 ### Regressores
 | R | Python | Status |

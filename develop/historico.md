@@ -467,3 +467,43 @@ como no R; gabor corr 0.996, EMD reconstrói a 4e-16).
 - `TsAnEnvelope` virou as funções `an_envelope_bounds`/`apply_an_envelope` (faixa causal
   stateless). Suíte verde (305 testes), `ruff` limpo. Versão Boeing **2.1.717**.
 
+
+## Aderência às Linhas de Experimentos + Paridade R↔Python da família AN (2026-12-28)
+
+- **Refatoração para aderência 100% à Linha de Experimentos:**
+  - `TsAbstractAn` (ancestral da família AN) centralizou atributos por janela em `df.attrs`
+    (`an_center`, `an_scale`, `an_origin`, espelhando `attr(data, ...)` do R), calibração de
+    margem com sucessores causais de 1 passo extraídos internamente de `data` (`margin=0.1`
+    default) e envelope causal anti-explosão de 1 passo aplicado automaticamente no
+    `inverse_transform` (`envelope=True` default).
+  - `TsNormAnMargin` eliminado (substituído por `margin` em `TsAbstractAn`/`TsNormAn`).
+  - `TsAn.__init__` recebe apenas hiperparâmetros (`TsAn()` sem argumentos obrigatórios);
+    toda estimação causal ocorre em `fit(data)`, plugável em `TsRegSW` e `TsIntegtune`.
+  - `detect_lags` movido para `lagmap.py` e integrado como `TsLagmap(method="pacf_sig")`
+    (com resolução automática de `input_size` em `TsRegSW.fit`).
+- **Paridade completa R ↔ Python (`tspredit` ↔ `pytspredit`):**
+  - Portados para o R: `margin=0.1` e `envelope=TRUE` em `ts_norm_an.R`, `ts_an.R`
+    (`ts_an`, `an_admissible`, `choose_gear`, `variance_exponent`), `ts_an_envelope.R`
+    (`an_envelope_bounds`, `apply_an_envelope`), `detect_lags` e `pacf_sig` em
+    `ts_lagmap.R` + `tslagutils.R` + `ts_regsw.R`.
+  - Guards committados: `develop/parity/normalization.R` (10 configs) e `develop/parity/an.R`
+    → `tests/test_quality_an.py` (≤1e-9 nos determinísticos; regime concordante no bootstrap).
+- **Documentação e exemplos 1:1:** corrigidos `08-adaptive-stab-normalization.md` (ex-`asinh`)
+  e `09-adaptive-normalization-comparison.md`, adicionado `10-adaptive-shift-normalization`
+  em Python e R, e estendido `tests/test_quality_contract.py` para auditar funções públicas.
+
+## Endurecimento de paridade, plots nos tutoriais e bump Boeing — 2.1.727 (2026-12-28)
+
+- **Endurecimento de paridade concluído (`parity_result.md` §8):** adicionados
+  `develop/parity/augment.R` → `tests/test_quality_augment.py` (5 determinísticos ≤1e-9 +
+  3 estocásticos evidenciados por shape, `sd` exato e preservação do alvo) e
+  `develop/parity/tuning.R` → `tests/test_quality_tuning.py` (`TsTune` e `TsIntegtune` sob
+  regime concordante). Toda a matriz de paridade agora possui gerador R + guard R-free.
+- **Plots adicionados nos tutoriais `05/07/09/10`** (`05-mlp-normalization-comparison`,
+  `07-mlp-with-augmentation`, `09-model-comparison`, `10-integrated-tuning`) e índice
+  `notebooks/normalization/README.Rmd` do R atualizado com `10-adaptive-shift-normalization`.
+- **Versão Boeing alinhada nos dois pacotes para `2.1.727`** (`pytspredit` e `tspredit`).
+- **Migrações downstream concluídas:** `daltoolboxdp` (7 notebooks `.Rmd` atualizados com
+  `library(tspredit)`; `pydaltoolboxdp` e `reproduce` já conformes) e `msc-aline/tspredit-an`
+  (`ijcnn_probe_next_target_margin.py`, `ijcnn_multimodel_an.py`, `ijcnn_anstab_gate_pilot.py`
+  migrados para `TsNormAn(margin=0.1)`, `TsAn()` e `detect_lags`, validados por smoke test).

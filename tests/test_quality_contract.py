@@ -108,6 +108,16 @@ def test_docstring_hygiene_no_forbidden_phrases():
         assert "cefet/rj" not in text, f"Use 'UFCIRJ' instead of 'CEFET/RJ' in {path}"
 
 
+_ALGO_FUNCTIONS = (
+    "an_admissible",
+    "an_envelope_bounds",
+    "apply_an_envelope",
+    "choose_gear",
+    "detect_lags",
+    "variance_exponent",
+)
+
+
 def test_all_algorithm_classes_have_parameters_references_and_porting():
     algo_classes = [
         getattr(ts, name)
@@ -122,6 +132,12 @@ def test_all_algorithm_classes_have_parameters_references_and_porting():
         assert "Porting:" in doc, f"{cls.__name__} docstring missing 'Porting:'"
         if cls.__name__ not in _NO_PAPER_EXEMPT:
             assert "References:" in doc, f"{cls.__name__} docstring missing 'References:'"
+    for fn_name in _ALGO_FUNCTIONS:
+        fn = getattr(ts, fn_name)
+        doc = _full_doc(fn)
+        assert "Parameters:" in doc, f"{fn_name} docstring missing 'Parameters:'"
+        assert "References:" in doc, f"{fn_name} docstring missing 'References:'"
+        assert "Porting:" in doc, f"{fn_name} docstring missing 'Porting:'"
 
 
 @pytest.mark.skipif(not _r_dir_readable(), reason="sibling ../tspredit/R checkout not readable")
@@ -139,7 +155,7 @@ def test_rendered_examples_clean_and_complete():
     nb_files = sorted((REPO_ROOT / "notebooks").rglob("*.md"))
     ex_root = REPO_ROOT / "examples"
     ex_files = sorted(p for p in ex_root.rglob("*.md") if p.name.casefold() != "readme.md")
-    assert len(nb_files) == 104
+    assert len(nb_files) == 105
     assert len(ex_files) == len(nb_files)
     assert list(ex_root.rglob("*.docx")) == []
 

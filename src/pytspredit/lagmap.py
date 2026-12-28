@@ -27,16 +27,55 @@ from pydaltoolbox import DalBase
 from statsmodels.tsa.stattools import acf as sm_acf
 from statsmodels.tsa.stattools import pacf as sm_pacf
 
-__all__ = ["TsLagmap"]
+__all__ = ["TsLagmap", "detect_lags"]
 
 _METHODS = (
-    "recent", "even", "geom", "acf", "pacf", "peaks",
+    "recent", "even", "geom", "acf", "pacf", "pacf_sig", "peaks",
     "seasonal", "acf_seasonal", "pacf_seasonal", "blocks", "mi", "mrmr",
 )
 _NEEDS_TARGET = {
-    "acf", "pacf", "peaks", "seasonal", "acf_seasonal",
+    "acf", "pacf", "pacf_sig", "peaks", "seasonal", "acf_seasonal",
     "pacf_seasonal", "blocks", "mi", "mrmr",
 }
+
+
+def detect_lags(series, max_lag: int) -> tuple[int, ...]:
+    """Significant causal PACF lags of ``series``, up to ``max_lag`` (the window).
+
+    Returns the lags whose partial autocorrelation (Yule-Walker ``"ywm"``)
+    exceeds the ``1.96 / sqrt(n)`` significance band, searched only as far as
+    the window ``max_lag`` allows and as the sample permits
+    (``len(series) // 2 - 1``, a statsmodels requirement). Falls back to
+    ``(1,)`` when none is significant or the PACF cannot be computed.
+
+    Parameters:
+        series: One-dimensional numeric series.
+        max_lag (int): Maximum lag searched (typically the sliding-window width).
+
+    Returns:
+        tuple[int, ...]: Positive 1-based lags exceeding the significance band
+            (or ``(1,)`` fallback).
+
+    References:
+        - Box GEP, Jenkins GM, Reinsel GC, Ljung GM (2015). Time Series Analysis:
+          Forecasting and Control, 5th ed. Wiley.
+
+    Porting:
+        Mirrors ``tslagutils.R``. Fidelity: exact.
+    """
+    values = np.asarray(series, dtype=float)
+    if max_lag < 1:
+        raise ValueError("max_lag (the window size) must be positive")
+    limit = min(max_lag, len(values) // 2 - 1)
+    if limit < 1:
+        return (1,)
+    threshold = 1.96 / np.sqrt(len(values))
+    try:
+        scores = sm_pacf(values, nlags=limit, method="ywm")[1:]
+        lags = np.flatnonzero(np.isfinite(scores) & (np.abs(scores) > threshold)) + 1
+    except Exception:  # noqa: BLE001 - PACF has a documented lag-one fallback
+        lags = np.array([], dtype=int)
+    return tuple(int(v) for v in lags) if len(lags) else (1,)
 
 
 # --- positional / index helpers (1-based, mirroring R) -----------------------
@@ -174,8 +213,11 @@ class TsLagmap(DalBase):
 
     Parameters:
         method (str): Lag-selection strategy — one of ``"recent"``, ``"even"``,
-            ``"geom"``, ``"acf"``, ``"pacf"``, ``"peaks"``, ``"seasonal"``,
-            ``"acf_seasonal"``, ``"pacf_seasonal"``, ``"blocks"``, ``"mi"``, ``"mrmr"``.
+            ``"geom"``, ``"acf"``, ``"pacf"``, ``"pacf_sig"``, ``"peaks"``,
+            ``"seasonal"``, ``"acf_seasonal"``, ``"pacf_seasonal"``,
+            ``"blocks"``, ``"mi"``, ``"mrmr"``. ``"pacf_sig"`` selects all
+            significant causal PACF lags (``|PACF| > 1.96 / sqrt(n)``) up to
+            the window width when ``input_size`` is ``None``.
         seasonality (int | None): Explicit seasonal period (estimated via periodogram
             when ``None``).
         peak_basis (str): Correlation basis for ``"peaks"``/``"blocks"`` (``"acf"`` or
@@ -229,11 +271,15 @@ class TsLagmap(DalBase):
         xv = np.asarray(x, dtype=float)
         if xv.ndim == 1:
             xv = xv.reshape(-1, 1)
-        if input_size is None or input_size < 1:
-            raise ValueError("ts_lagmap requires a positive input_size.")
         total = xv.shape[1]
-        if input_size > total:
-            raise ValueError("input_size cannot exceed the number of lag columns.")
+        if self.method == "pacf_sig":
+            if input_size is not None and (input_size < 1 or input_size > total):
+                raise ValueError("input_size must be between 1 and the number of lag columns.")
+        else:
+            if input_size is None or input_size < 1:
+                raise ValueError("ts_lagmap requires a positive input_size.")
+            if input_size > total:
+                raise ValueError("input_size cannot exceed the number of lag columns.")
         if self.method in _NEEDS_TARGET and y is None:
             raise ValueError("this lag-mapping method requires aligned training outputs.")
 
@@ -267,6 +313,12 @@ class TsLagmap(DalBase):
             return _select_top_scores(_score_acf(series, total), total, input_size)
         if m == "pacf":
             return _select_top_scores(_score_pacf(series, total), total, input_size)
+        if m == "pacf_sig":
+            lags = detect_lags(series, max_lag=total)
+            positions = _lag_to_position(lags, total)
+            if input_size is None:
+                return np.array(sorted({int(p) for p in positions}), dtype=int)
+            return _complete_positions(positions, total, input_size)
         if m == "peaks":
             return self._peaks(series, total, input_size)
         if m == "seasonal":

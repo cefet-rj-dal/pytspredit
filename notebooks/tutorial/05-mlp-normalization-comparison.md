@@ -28,10 +28,21 @@ out = te.output.to_numpy().ravel()
 ```
 
 ```python
+best_model, best_r2 = None, -np.inf
 for nm, norm in [("gminmax", ts.TsNormGminmax()), ("swminmax", ts.TsNormSwminmax()), ("diff", ts.TsNormDiff())]:
     m = ts.TsMlp(norm, input_size=4).fit(tr.input, tr.output)
-    r2 = m.evaluate(out, m.predict(te.input.iloc[[0]], steps_ahead=5))["R2"]
+    pred = m.predict(te.input.iloc[[0]], steps_ahead=5)
+    r2 = m.evaluate(out, pred)["R2"]
     print(f"{nm:9} R2={r2:.4f}")
+    if r2 > best_r2:
+        best_model, best_r2, best_pred = m, r2, pred
+```
+
+Visualize the best normalization's fit and multi-step forecast:
+
+```python
+y_all = np.concatenate([tr.output.to_numpy(), out])
+ts.plot_ts_pred(y=y_all, yadj=best_model.predict(tr.input, steps_ahead=1), ypred=best_pred)
 ```
 
 > **What to observe.** The preprocessing choice materially changes accuracy -- motivating integrated tuning.

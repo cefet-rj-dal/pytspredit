@@ -4,7 +4,7 @@ import pytest
 import pytspredit as ts
 
 ALL_METHODS = [
-    "recent", "even", "geom", "acf", "pacf", "peaks",
+    "recent", "even", "geom", "acf", "pacf", "pacf_sig", "peaks",
     "seasonal", "acf_seasonal", "pacf_seasonal", "blocks", "mi", "mrmr",
 ]
 
@@ -55,3 +55,21 @@ def test_input_size_validation():
 def test_invalid_method():
     with pytest.raises(ValueError):
         ts.TsLagmap("nope")
+
+
+def test_detect_lags_and_pacf_sig_without_input_size():
+    import numpy as np
+
+    rng = np.random.default_rng(5)
+    ar1 = np.zeros(400)
+    for t in range(1, ar1.size):
+        ar1[t] = 0.8 * ar1[t - 1] + rng.standard_normal()
+    lags = ts.detect_lags(ar1, max_lag=7)
+    assert 1 in lags
+    assert max(lags) <= 7
+    assert ts.detect_lags(np.arange(4.0), max_lag=7) == (1,)
+
+    io = ts.ts_projection(ts.ts_data(ar1, 8))
+    lm = ts.TsLagmap("pacf_sig").fit(io.input, io.output)
+    assert 1 in lm.lags
+    assert len(lm.positions) == len(lm.lags) >= 1

@@ -30,12 +30,16 @@ _BUILDERS = {
     "swminmax": lambda: ts.TsNormSwminmax(),
     "diff": lambda: ts.TsNormDiff(),
     "an_default": lambda: ts.TsNormAn(),
+    "an_default_nomarg": lambda: ts.TsNormAn(margin=0.0, envelope=False),
     "an_subtract": lambda: ts.TsNormAn(operation="subtract"),
-    "an_ema_softdiv_mad": lambda: ts.TsNormAn(average="ema", operation="softdivide", scale="mad"),
+    "an_ema_softdiv_mad": lambda: ts.TsNormAn(
+        average="ema", operation="softdivide", scale="mad"
+    ),
     "an_stab_sd": lambda: ts.TsNormAn(operation="stab", scale="sd"),
-    "an_last_diff_mad": lambda: ts.TsNormAn(outliers=None, nw=7, average="last",
-                                             operation="softdivide", scale="diff_mad",
-                                             lambda_=0),
+    "an_last_diff_mad": lambda: ts.TsNormAn(
+        outliers=None, nw=7, average="last", operation="softdivide",
+        scale="diff_mad", lambda_=0,
+    ),
 }
 
 

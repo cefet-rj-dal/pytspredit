@@ -11,10 +11,8 @@ from __future__ import annotations
 from . import datasets
 from .an import (
     TsAn,
-    TsNormAnMargin,
     an_admissible,
     choose_gear,
-    detect_lags,
     variance_exponent,
 )
 from .an_envelope import an_envelope_bounds, apply_an_envelope
@@ -52,7 +50,7 @@ from .filters import (
     TsFilWavelet,
     TsFilWinsor,
 )
-from .lagmap import TsLagmap
+from .lagmap import TsLagmap, detect_lags
 from .multivariate import (
     TsArimax,
     TsDataMv,
@@ -88,7 +86,7 @@ from .tsdata import (
 )
 from .tune import TsIntegtune, TsTune
 
-__version__ = "2.1.717"
+__version__ = "2.1.727"
 
 __all__ = [
     "TsAbstractAn",
@@ -133,7 +131,6 @@ __all__ = [
     "TsMvPrediction",
     "TsMvSpec",
     "TsNormAn",
-    "TsNormAnMargin",
     "TsNormDiff",
     "TsNormGminmax",
     "TsNormNone",

@@ -34,7 +34,15 @@ itune = ts.TsIntegtune(input_size=[4, 5], base_model=ts.TsElm(), folds=5,
     augment=[ts.TsAugNone(), ts.TsAugFlip()], seed=0)
 best = itune.fit(tr.input, tr.output)
 print("selected:", itune.best_params)
-best.evaluate(out, best.predict(te.input.iloc[[0]], steps_ahead=5))["metrics"]
+pred = best.predict(te.input.iloc[[0]], steps_ahead=5)
+best.evaluate(out, pred)["metrics"]
+```
+
+Visualize the selected model's in-sample fit and 5-step forecast:
+
+```python
+y_all = np.concatenate([tr.output.to_numpy(), out])
+ts.plot_ts_pred(y=y_all, yadj=best.predict(tr.input, steps_ahead=1), ypred=pred)
 ```
 
 > **What to observe.** Augmentation enters the search as another slot to co-optimize.

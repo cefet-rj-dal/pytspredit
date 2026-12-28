@@ -15,8 +15,7 @@ References:
       non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
 
 Porting:
-    No R counterpart yet. Fidelity: adapted from the causal horizon envelope
-    evaluated in the IJCNN adaptive-normalization study.
+    Mirrors ``ts_an_envelope.R``. Fidelity: exact.
 """
 
 from __future__ import annotations
@@ -32,6 +31,21 @@ def an_envelope_bounds(history, horizon: int) -> tuple[float, float]:
     ``horizon`` is in steps and must be a positive integer smaller than the
     length of ``history``. Uses only ``history`` (causal); a future value may be
     scored later but cannot enter the bounds at this origin.
+
+    Parameters:
+        history: One-dimensional finite numeric series up to the forecast origin.
+        horizon (int): Forecast horizon in steps (``1 <= horizon < len(history)``).
+
+    Returns:
+        tuple[float, float]: ``(lower, upper)`` empirical causal bounds.
+
+    References:
+        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
+          (2010). Adaptive Normalization: A novel data normalization approach for
+          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
+
+    Porting:
+        Mirrors ``ts_an_envelope.R``. Fidelity: exact.
     """
     values = np.asarray(history, dtype=float)
     if values.ndim != 1 or not np.isfinite(values).all():
@@ -49,7 +63,24 @@ def an_envelope_bounds(history, horizon: int) -> tuple[float, float]:
 
 
 def apply_an_envelope(prediction, history, horizon: int):
-    """Clip scalar or array forecasts onto the causal envelope, keeping shape."""
+    """Clip scalar or array forecasts onto the causal envelope, keeping shape.
+
+    Parameters:
+        prediction: Scalar or array of inverted forecasts in original units.
+        history: One-dimensional finite numeric series up to the forecast origin.
+        horizon (int): Forecast horizon in steps.
+
+    Returns:
+        float | numpy.ndarray: Clipped forecast with the same shape as ``prediction``.
+
+    References:
+        - Ogasawara E, Martinez LC, De Oliveira D, Zimbrão G, Pappa GL, Mattoso M
+          (2010). Adaptive Normalization: A novel data normalization approach for
+          non-stationary time series. IJCNN. doi:10.1109/IJCNN.2010.5596746
+
+    Porting:
+        Mirrors ``ts_an_envelope.R``. Fidelity: exact.
+    """
     lower, upper = an_envelope_bounds(history, horizon)
     values = np.asarray(prediction, dtype=float)
     if not np.isfinite(values).all():

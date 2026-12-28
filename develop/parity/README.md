@@ -20,6 +20,7 @@ committed), so the suite runs without R; R is needed only to *regenerate* a refe
 | Family | Generator | Reference | Guard |
 |---|---|---|---|
 | Normalization | `normalization.R` | `normalization_ref.json` | `test_quality_normalization.py` |
+| AN-shift / Envelope / PACF-sig | `an.R` | `an_ref.json` | `test_quality_an.py` |
 | Lag selection | `lagmap.R` | `lagmap_ref.json` | `test_quality_lagmap.py` |
 | Regressors | `regressors.R` | `regressors_ref.json` | `test_quality_regressors.py` |
 | Model zoo | `modelzoo.R` | `modelzoo_ref.json` | `test_quality_modelzoo.py` |
@@ -28,6 +29,8 @@ committed), so the suite runs without R; R is needed only to *regenerate* a refe
 | Filters — wavelet | `filters_wavelet.R` | `filters_wavelet_ref.json` | `test_quality_wavelet.py` |
 | Multivariate | `multivariate.R` | `multivariate_ref.json` | `test_quality_multivariate.py` |
 | Datasets | `datasets.R` | `datasets_ref.json` | `test_quality_datasets.py` |
+| Augmentation | `augment.R` | `augment_ref.json` | `test_quality_augment.py` |
+| Tuning | `tuning.R` | `tuning_ref.json` | `test_quality_tuning.py` |
 
 `autoarima_benchmark.py` is the **ARIMA++** gate (run manually, ~15–20 s/series): an
 algorithmic improvement held to the "beats the baseline" bar, not a value-wise port — see
